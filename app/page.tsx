@@ -1,0 +1,134 @@
+'use client'
+
+import { useState, useCallback, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { CONFIG } from '@/lib/config'
+import { getDemoPhotos } from '@/lib/supabase'
+import { StarryBackground } from './components/StarryBackground'
+import { CherryBlossomTree } from './components/CherryBlossomTree'
+import { PhotoCarousel } from './components/PhotoCarousel'
+import { RealtimeTimer } from './components/RealtimeTimer'
+import { NamesDisplay } from './components/NamesDisplay'
+import { SakuraPetals } from './components/SakuraPetals'
+import { HeartParticles } from './components/HeartParticles'
+import { MusicControl } from './components/MusicControl'
+import { AnniversaryCards } from './components/AnniversaryCards'
+import { PhotoUpload } from './components/PhotoUpload'
+
+export default function Home() {
+  const [photos, setPhotos] = useState<readonly string[]>([...getDemoPhotos()])
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoaded(true), 100)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const handlePhotosAdded = useCallback((newPhotos: string[]) => {
+    setPhotos(prev => [...prev, ...newPhotos])
+  }, [])
+
+  return (
+    <div className="relative w-screen h-screen overflow-hidden">
+      {/* Starry night background */}
+      <StarryBackground />
+
+      {/* Soft moonlight glow on tree area */}
+      <div className="absolute inset-0" style={{ zIndex: 1 }}>
+        <div
+          className="absolute w-[50vmin] h-[50vmin] rounded-full"
+          style={{
+            left: '50%',
+            top: '45%',
+            transform: 'translate(-50%, -50%)',
+            background: 'radial-gradient(circle, rgba(200,180,255,0.08) 0%, transparent 70%)',
+            filter: 'blur(50px)',
+          }}
+        />
+      </div>
+
+      {/* Photo Carousel - behind tree */}
+
+      {/* Photo Carousel - behind tree */}
+      <AnimatePresence>
+        {loaded && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 2.5, duration: 1 }}
+          >
+            <PhotoCarousel photos={photos} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Cherry Blossom Tree */}
+      <AnimatePresence>
+        {loaded && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.5, duration: 0.8, ease: 'easeOut' }}
+          >
+            <CherryBlossomTree />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Names Display - below tree */}
+      <AnimatePresence>
+        {loaded && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1, duration: 0.6 }}
+            className="absolute left-1/2 -translate-x-1/2"
+            style={{ bottom: '2%', zIndex: 30 }}
+          >
+            <NamesDisplay partner1={CONFIG.partner1} partner2={CONFIG.partner2} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Timer - top area */}
+      <AnimatePresence>
+        {loaded && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.5, duration: 0.6 }}
+            className="absolute top-8 left-0 right-0 px-4"
+            style={{ zIndex: 30 }}
+          >
+            <RealtimeTimer startDate={CONFIG.startDate} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Sakura Petals */}
+      <AnimatePresence>
+        {loaded && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 2, duration: 1 }}
+          >
+            <SakuraPetals />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Heart Particles */}
+      {loaded && <HeartParticles />}
+
+      {/* Music Control */}
+      <MusicControl musicUrl={CONFIG.musicUrl} />
+
+      {/* Anniversary Cards */}
+      <AnniversaryCards anniversaries={CONFIG.anniversaries} startDate={CONFIG.startDate} />
+
+      {/* Photo Upload Button */}
+      <PhotoUpload onPhotosAdded={handlePhotosAdded} />
+    </div>
+  )
+}
