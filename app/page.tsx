@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CONFIG } from '@/lib/config'
 import { getDemoPhotos } from '@/lib/supabase'
@@ -31,12 +31,37 @@ export default function Home() {
   const [loaded, setLoaded] = useState(false)
   const [quote, setQuote] = useState('')
   const [xmas] = useState(() => isChristmasSeason())
+  const namesRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const timer = setTimeout(() => setLoaded(true), 100)
     setQuote(getDailyQuote())
     return () => clearTimeout(timer)
   }, [])
+
+  // Dynamically reserve exactly enough bottom space for the caption block,
+  // so the tree bottom never overlaps the names on any device/browser.
+  useEffect(() => {
+    if (!loaded) return
+    const el = namesRef.current
+    if (!el) return
+    const update = () => {
+      const top = el.getBoundingClientRect().top
+      const space = Math.max(120, Math.ceil(window.innerHeight - top + 28))
+      document.documentElement.style.setProperty('--bottom-h', `${space}px`)
+    }
+    update()
+    const timers = [300, 700, 1100].map(d => window.setTimeout(update, d))
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    window.addEventListener('resize', update)
+    return () => {
+      timers.forEach(t => window.clearTimeout(t))
+      ro.disconnect()
+      window.removeEventListener('resize', update)
+      document.documentElement.style.removeProperty('--bottom-h')
+    }
+  }, [loaded])
 
   const handlePhotosAdded = useCallback((newPhotos: string[]) => {
     setPhotos(prev => [...prev, ...newPhotos])
@@ -104,6 +129,7 @@ export default function Home() {
       <AnimatePresence>
         {loaded && (
           <motion.div
+            ref={namesRef}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.6 }}
