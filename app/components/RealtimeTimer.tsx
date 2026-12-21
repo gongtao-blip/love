@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 interface RealtimeTimerProps {
   startDate: string
@@ -9,8 +9,7 @@ interface RealtimeTimerProps {
 function getBeijingNow(): Date {
   const now = new Date()
   const utcMs = now.getTime() + now.getTimezoneOffset() * 60_000
-  const beijingOffsetMs = 8 * 3_600_000
-  return new Date(utcMs + beijingOffsetMs)
+  return new Date(utcMs + 8 * 3_600_000)
 }
 
 function parseStartDate(dateStr: string): Date {
@@ -43,57 +42,52 @@ function pad(n: number): string {
 
 export function RealtimeTimer({ startDate }: RealtimeTimerProps) {
   const [time, setTime] = useState(() => calcDiff(startDate))
-  const [secondsKey, setSecondsKey] = useState(0)
+  const [tick, setTick] = useState(0)
   const prevSeconds = useRef(time.seconds)
 
   useEffect(() => {
-    const tick = () => {
+    const update = () => {
       const next = calcDiff(startDate)
       setTime(next)
       if (next.seconds !== prevSeconds.current) {
-        setSecondsKey(k => k + 1)
+        setTick(t => t + 1)
         prevSeconds.current = next.seconds
       }
     }
 
-    tick()
-    const id = setInterval(tick, 1000)
+    update()
+    const id = setInterval(update, 1000)
     return () => clearInterval(id)
   }, [startDate])
 
   return (
-    <div className="text-center" style={{ zIndex: 30 }}>
-      <p className="text-sm opacity-80 mb-1" style={{ textShadow: '0 0 8px rgba(200,180,255,0.4)' }}>我们在一起已经</p>
-      <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-lg text-white font-medium" style={{ textShadow: '0 0 10px rgba(200,180,255,0.3), 0 2px 6px rgba(0,0,0,0.4)' }}>
+    <div className="text-center select-none">
+      <p className="timer-label">我们在一起已经</p>
+      <div className="timer-days">
         {time.years > 0 && (
-          <span>
-            <span className="tabular-nums font-bold">{time.years}</span>
-            <span className="text-xs ml-0.5 opacity-80">年</span>
+          <span className="timer-unit">
+            <span className="timer-num">{time.years}</span>
+            <span className="timer-suffix">年</span>
           </span>
         )}
-        <span>
-          <span className="tabular-nums font-bold">{time.days}</span>
-          <span className="text-xs ml-0.5 opacity-80">天</span>
+        <span className="timer-unit">
+          <span className="timer-num">{time.days}</span>
+          <span className="timer-suffix">天</span>
         </span>
-        <span>
-          <span className="tabular-nums font-bold">{time.hours}</span>
-          <span className="text-xs ml-0.5 opacity-80">小时</span>
-        </span>
-        <span>
-          <span className="tabular-nums font-bold">{time.minutes}</span>
-          <span className="text-xs ml-0.5 opacity-80">分</span>
-        </span>
+      </div>
+      <div className="timer-clock">
+        <span className="timer-clock-num">{pad(time.hours)}</span>
+        <span className="timer-clock-unit">时</span>
+        <span className="timer-clock-num">{pad(time.minutes)}</span>
+        <span className="timer-clock-unit">分</span>
         <span
-          key={secondsKey}
-          style={{
-            animation: 'pulse-number 0.4s ease-out',
-            display: 'inline-flex',
-            alignItems: 'baseline',
-          }}
+          key={tick}
+          className="timer-clock-num"
+          style={{ animation: 'pulse-number 0.45s ease-out' }}
         >
-          <span className="tabular-nums font-bold">{time.seconds}</span>
-          <span className="text-xs ml-0.5 opacity-80">秒</span>
+          {pad(time.seconds)}
         </span>
+        <span className="timer-clock-unit">秒</span>
       </div>
     </div>
   )

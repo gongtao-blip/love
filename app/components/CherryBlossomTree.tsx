@@ -23,77 +23,137 @@ interface FallingPetal {
   readonly color: string
 }
 
+interface Blade {
+  readonly id: number
+  readonly x: number
+  readonly h: number
+  readonly bend: number
+  readonly opacity: number
+}
+
+interface Blossom {
+  readonly x: number
+  readonly y: number
+  readonly s: number
+}
+
 const PETAL_COLORS = ['#FF69B4', '#FF1493', '#FFB7C5', '#FFD1DC', '#FF85C2'] as const
+
+const BLOSSOMS: readonly Blossom[] = [
+  { x: 250, y: 135, s: 1.35 },
+  { x: 210, y: 150, s: 1.15 },
+  { x: 290, y: 150, s: 1.2 },
+  { x: 170, y: 175, s: 1.05 },
+  { x: 330, y: 175, s: 1.15 },
+  { x: 240, y: 185, s: 1.3 },
+  { x: 270, y: 205, s: 1.1 },
+  { x: 130, y: 205, s: 1.2 },
+  { x: 370, y: 205, s: 1.25 },
+  { x: 195, y: 215, s: 1.0 },
+  { x: 305, y: 215, s: 1.05 },
+  { x: 90, y: 235, s: 1.05 },
+  { x: 410, y: 235, s: 1.05 },
+  { x: 150, y: 245, s: 1.1 },
+  { x: 350, y: 245, s: 1.1 },
+  { x: 250, y: 245, s: 1.15 },
+  { x: 110, y: 270, s: 0.95 },
+  { x: 390, y: 270, s: 0.95 },
+  { x: 200, y: 275, s: 1.0 },
+  { x: 300, y: 275, s: 1.0 },
+  { x: 250, y: 295, s: 0.95 },
+  { x: 160, y: 300, s: 0.9 },
+  { x: 340, y: 300, s: 0.9 },
+  { x: 85, y: 310, s: 0.85 },
+  { x: 415, y: 310, s: 0.85 },
+  { x: 120, y: 330, s: 0.85 },
+  { x: 380, y: 330, s: 0.85 },
+  { x: 220, y: 325, s: 0.85 },
+  { x: 280, y: 325, s: 0.85 },
+  { x: 250, y: 165, s: 1.15 },
+  { x: 310, y: 135, s: 1.05 },
+  { x: 190, y: 135, s: 1.0 },
+  { x: 140, y: 150, s: 0.9 },
+  { x: 360, y: 150, s: 0.9 },
+] as const
+
+function makeRng(seed: number) {
+  let s = seed
+  return () => {
+    s = (s * 16807) % 2147483647
+    return s / 2147483647
+  }
+}
 
 export function CherryBlossomTree() {
   const fireflies = useMemo<readonly Firefly[]>(() => {
-    const seed = 77
-    let s = seed
-    const rng = () => {
-      s = (s * 16807 + 0) % 2147483647
-      return s / 2147483647
-    }
-    return Array.from({ length: 18 }, (_, i) => ({
+    const rng = makeRng(77)
+    return Array.from({ length: 20 }, (_, i) => ({
       id: i,
-      cx: 80 + rng() * 240,
-      cy: 60 + rng() * 260,
-      r: 1 + rng() * 2,
-      duration: 3 + rng() * 4,
+      cx: 70 + rng() * 360,
+      cy: 70 + rng() * 280,
+      r: 1 + rng() * 1.8,
+      duration: 3.5 + rng() * 4,
       delay: rng() * 5,
     }))
   }, [])
 
   const fallingPetals = useMemo<readonly FallingPetal[]>(() => {
-    const seed = 123
-    let s = seed
-    const rng = () => {
-      s = (s * 16807 + 0) % 2147483647
-      return s / 2147483647
-    }
-    return Array.from({ length: 14 }, (_, i) => ({
+    const rng = makeRng(123)
+    return Array.from({ length: 16 }, (_, i) => ({
       id: i,
-      startX: 120 + rng() * 160,
-      startY: 180 + rng() * 60,
-      driftX: -40 + rng() * 80,
-      duration: 5 + rng() * 4,
-      delay: i * 1.2 + rng() * 2,
-      size: 2 + rng() * 3,
+      startX: 110 + rng() * 280,
+      startY: 170 + rng() * 90,
+      driftX: -60 + rng() * 120,
+      duration: 6 + rng() * 5,
+      delay: i * 1.1 + rng() * 2,
+      size: 2.2 + rng() * 3,
       color: PETAL_COLORS[i % PETAL_COLORS.length],
     }))
   }, [])
 
-  const blossomCluster = (cx: number, cy: number, scale: number, opacity: number) => (
-    <g transform={`translate(${cx},${cy}) scale(${scale})`} opacity={opacity}>
-      {/* 5-petal flower */}
+  const blades = useMemo<readonly Blade[]>(() => {
+    const rng = makeRng(211)
+    return Array.from({ length: 46 }, (_, i) => ({
+      id: i,
+      x: 6 + rng() * 488,
+      h: 14 + rng() * 26,
+      bend: (rng() - 0.5) * 16,
+      opacity: 0.22 + rng() * 0.35,
+    }))
+  }, [])
+
+  const blossomCluster = (k: number, cx: number, cy: number, scale: number, opacity: number, rot: number) => (
+    <g key={k} transform={`translate(${cx},${cy}) rotate(${rot}) scale(${scale})`} opacity={opacity}>
       {[0, 72, 144, 216, 288].map((angle, j) => (
         <path
           key={j}
-          d={`M0,-2 C4,-8 8,-10 0,-16 C-8,-10 -4,-8 0,-2`}
+          d="M0,-2 C4,-7 8,-11 0,-17 C-8,-11 -4,-7 0,-2"
           fill="url(#petalGrad)"
+          stroke="rgba(255,255,255,0.35)"
+          strokeWidth="0.4"
           transform={`rotate(${angle})`}
-          opacity={0.85}
+          opacity={0.92}
         />
       ))}
-      {/* Center */}
-      <circle cx="0" cy="0" r="2.5" fill="#FFE4E1" opacity="0.9" />
-      <circle cx="0" cy="0" r="1.2" fill="#FFD700" opacity="0.7" />
+      <circle cx="0" cy="0" r="2.8" fill="#FFE9A8" />
+      <circle cx="0" cy="0" r="1.2" fill="#FFFDF5" opacity="0.8" />
     </g>
   )
 
   return (
     <div
-      className="absolute left-1/2 bottom-[6%] -translate-x-1/2"
-      style={{ width: '85vmin', height: '85vmin', zIndex: 10 }}
+      className="absolute left-1/2 bottom-[1%] -translate-x-1/2"
+      style={{ width: '92vmin', height: '92vmin', zIndex: 10 }}
     >
       <motion.div
         className="w-full h-full"
-        animate={{ rotate: [-1.5, 1.5] }}
-        transition={{ duration: 7, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
+        animate={{ rotate: [-1.2, 1.2] }}
+        transition={{ duration: 8, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
         style={{ transformOrigin: 'bottom center' }}
       >
-        <svg viewBox="0 0 400 500" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 500 600" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <filter id="blossom-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <filter id="blossom-glow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="4" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
@@ -118,20 +178,25 @@ export function CherryBlossomTree() {
               <feComposite in="SourceGraphic" in2="lit" operator="arithmetic" k1="1" k2="0.3" k3="0" k4="0" />
             </filter>
             <radialGradient id="petalGrad" cx="50%" cy="30%" r="70%">
-              <stop offset="0%" stopColor="#FFD1DC" />
-              <stop offset="40%" stopColor="#FF69B4" />
-              <stop offset="80%" stopColor="#FF1493" />
+              <stop offset="0%" stopColor="#FFE1EA" />
+              <stop offset="40%" stopColor="#FF8BB0" />
+              <stop offset="80%" stopColor="#FF4D8D" />
               <stop offset="100%" stopColor="#FF69B4" />
             </radialGradient>
             <radialGradient id="blossomFill1" cx="50%" cy="40%" r="60%">
               <stop offset="0%" stopColor="#FFB7C5" stopOpacity="0.9" />
-              <stop offset="50%" stopColor="#FF69B4" stopOpacity="0.7" />
-              <stop offset="100%" stopColor="#FF1493" stopOpacity="0.4" />
+              <stop offset="50%" stopColor="#FF69B4" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#FF1493" stopOpacity="0.42" />
             </radialGradient>
             <radialGradient id="blossomFill2" cx="50%" cy="50%" r="60%">
-              <stop offset="0%" stopColor="#FFD1DC" stopOpacity="0.8" />
-              <stop offset="60%" stopColor="#FFB7C5" stopOpacity="0.6" />
+              <stop offset="0%" stopColor="#FFD1DC" stopOpacity="0.82" />
+              <stop offset="60%" stopColor="#FFB7C5" stopOpacity="0.62" />
               <stop offset="100%" stopColor="#FF85C2" stopOpacity="0.3" />
+            </radialGradient>
+            <radialGradient id="canopyLight" cx="55%" cy="30%" r="65%">
+              <stop offset="0%" stopColor="#FFF3E0" stopOpacity="0.16" />
+              <stop offset="55%" stopColor="#FFD9EC" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#FFD9EC" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#2D1810" />
@@ -144,160 +209,136 @@ export function CherryBlossomTree() {
               <stop offset="0%" stopColor="#5C3A24" />
               <stop offset="100%" stopColor="#3D2314" />
             </linearGradient>
+            <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FFE1EA" />
+              <stop offset="60%" stopColor="#FF8BB0" />
+              <stop offset="100%" stopColor="#FF4D8D" />
+            </linearGradient>
           </defs>
 
-          {/* Tree trunk with bark texture */}
+          {/* Ground silhouette + grass */}
+          <g>
+            <path d="M0 585 Q125 562 250 576 Q375 590 500 568 L500 600 L0 600 Z" fill="#160b30" />
+            <path d="M0 592 Q125 578 250 587 Q375 596 500 582 L500 600 L0 600 Z" fill="#0e0722" opacity="0.8" />
+            {blades.map(b => (
+              <path
+                key={`blade-${b.id}`}
+                d={`M${b.x} 598 Q${b.x + b.bend * 0.4} ${598 - b.h * 0.6} ${b.x + b.bend} ${598 - b.h}`}
+                stroke="#FFB7C5"
+                strokeOpacity={b.opacity}
+                strokeWidth="1.3"
+                fill="none"
+                strokeLinecap="round"
+              />
+            ))}
+            {/* tiny grass flowers */}
+            {[70, 120, 165, 205, 330, 380, 420, 455].map((x, i) => (
+              <circle key={`gf-${i}`} cx={x} cy={590 - (i % 3) * 6} r={1.6} fill={i % 2 === 0 ? '#FFD1DC' : '#FFF3B0'} opacity="0.85" />
+            ))}
+          </g>
+
+          {/* Tree trunk */}
           <g filter="url(#bark-texture)">
             <path
-              d="M188 500 L186 410 Q184 380 186 350 Q188 320 192 300 Q196 280 200 265 Q204 280 208 300 Q212 320 214 350 Q216 380 214 410 L212 500 Z"
+              d="M230 590 C234 545 236 505 240 470 C243 440 247 412 251 388 L259 388 C263 412 267 440 270 470 C274 505 276 545 280 590 Z"
               fill="url(#trunkGrad)"
             />
             {/* Root flares */}
-            <path d="M180 500 Q175 490 170 500" fill="#3D2314" opacity="0.7" />
-            <path d="M220 500 Q225 490 230 500" fill="#3D2314" opacity="0.7" />
-            <path d="M185 500 Q182 492 178 500" fill="#4A2C17" opacity="0.5" />
-            <path d="M215 500 Q218 492 222 500" fill="#4A2C17" opacity="0.5" />
+            <path d="M214 592 Q226 578 238 592 Z" fill="#3D2314" opacity="0.85" />
+            <path d="M286 592 Q274 578 262 592 Z" fill="#3D2314" opacity="0.85" />
           </g>
+          {/* Moonlight rim light on trunk */}
+          <path
+            d="M257 588 C261 545 264 505 267 470 C270 440 266 414 260 390"
+            stroke="rgba(255,228,200,0.35)"
+            strokeWidth="2.2"
+            fill="none"
+            strokeLinecap="round"
+            filter="url(#moonlight)"
+          />
 
           {/* Main branches */}
-          <g opacity="0.9">
-            <path d="M200 280 Q170 250 130 225" stroke="url(#branchGrad)" strokeWidth="9" fill="none" strokeLinecap="round" />
-            <path d="M200 280 Q230 250 270 225" stroke="url(#branchGrad)" strokeWidth="9" fill="none" strokeLinecap="round" />
-            <path d="M200 268 Q165 230 135 195" stroke="url(#branchGrad)" strokeWidth="7" fill="none" strokeLinecap="round" />
-            <path d="M200 268 Q235 230 265 195" stroke="url(#branchGrad)" strokeWidth="7" fill="none" strokeLinecap="round" />
-            <path d="M200 270 Q195 230 185 195" stroke="url(#branchGrad)" strokeWidth="6" fill="none" strokeLinecap="round" />
-            <path d="M200 270 Q205 230 215 195" stroke="url(#branchGrad)" strokeWidth="6" fill="none" strokeLinecap="round" />
-            <path d="M200 260 Q200 220 200 175" stroke="url(#branchGrad)" strokeWidth="6" fill="none" strokeLinecap="round" />
-            <path d="M200 275 Q155 255 110 240" stroke="url(#branchGrad)" strokeWidth="5" fill="none" strokeLinecap="round" />
-            <path d="M200 275 Q245 255 290 240" stroke="url(#branchGrad)" strokeWidth="5" fill="none" strokeLinecap="round" />
+          <g opacity="0.95">
+            <path d="M250 392 C215 360 175 340 135 322 C105 308 80 292 60 268" stroke="url(#branchGrad)" strokeWidth="10" fill="none" strokeLinecap="round" />
+            <path d="M250 392 C285 360 325 340 365 322 C395 308 420 292 440 268" stroke="url(#branchGrad)" strokeWidth="10" fill="none" strokeLinecap="round" />
+            <path d="M250 384 C222 342 196 300 170 262 C150 232 130 206 108 178" stroke="url(#branchGrad)" strokeWidth="8" fill="none" strokeLinecap="round" />
+            <path d="M250 384 C278 342 304 300 330 262 C350 232 370 206 392 178" stroke="url(#branchGrad)" strokeWidth="8" fill="none" strokeLinecap="round" />
+            <path d="M250 380 C250 330 250 275 250 225 C250 195 248 165 246 135" stroke="url(#branchGrad)" strokeWidth="7" fill="none" strokeLinecap="round" />
+            <path d="M250 398 C205 388 160 382 118 372 C86 364 60 350 38 330" stroke="url(#branchGrad)" strokeWidth="6" fill="none" strokeLinecap="round" />
+            <path d="M250 398 C295 388 340 382 382 372 C414 364 440 350 462 330" stroke="url(#branchGrad)" strokeWidth="6" fill="none" strokeLinecap="round" />
           </g>
 
-          {/* Sub branches */}
-          <g opacity="0.75">
-            <path d="M130 225 Q110 200 95 175" stroke="#5C3A24" strokeWidth="4" fill="none" strokeLinecap="round" />
-            <path d="M270 225 Q290 200 305 175" stroke="#5C3A24" strokeWidth="4" fill="none" strokeLinecap="round" />
-            <path d="M135 195 Q115 170 100 145" stroke="#5C3A24" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-            <path d="M265 195 Q285 170 300 145" stroke="#5C3A24" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-            <path d="M185 195 Q170 170 155 145" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
-            <path d="M215 195 Q230 170 245 145" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
-            <path d="M200 175 Q185 150 170 125" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
-            <path d="M200 175 Q215 150 230 125" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
-            <path d="M110 240 Q90 225 75 205" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
-            <path d="M290 240 Q310 225 325 205" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
-            {/* Tiny twigs */}
-            <path d="M95 175 Q80 155 70 140" stroke="#6B4226" strokeWidth="2" fill="none" strokeLinecap="round" />
-            <path d="M305 175 Q320 155 330 140" stroke="#6B4226" strokeWidth="2" fill="none" strokeLinecap="round" />
-            <path d="M100 145 Q85 125 75 110" stroke="#6B4226" strokeWidth="2" fill="none" strokeLinecap="round" />
-            <path d="M300 145 Q315 125 325 110" stroke="#6B4226" strokeWidth="2" fill="none" strokeLinecap="round" />
+          {/* Sub branches / twigs */}
+          <g opacity="0.78">
+            <path d="M100 296 C90 270 80 248 68 225" stroke="#5C3A24" strokeWidth="4" fill="none" strokeLinecap="round" />
+            <path d="M160 335 C150 310 140 285 138 258" stroke="#5C3A24" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+            <path d="M340 335 C350 310 360 285 362 258" stroke="#5C3A24" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+            <path d="M400 296 C410 270 420 248 432 225" stroke="#5C3A24" strokeWidth="4" fill="none" strokeLinecap="round" />
+            <path d="M250 225 C235 200 222 175 215 148" stroke="#5C3A24" strokeWidth="4" fill="none" strokeLinecap="round" />
+            <path d="M250 225 C265 200 278 175 285 148" stroke="#5C3A24" strokeWidth="4" fill="none" strokeLinecap="round" />
+            <path d="M118 372 C100 352 88 330 80 305" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M382 372 C400 352 412 330 420 305" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M170 262 C158 236 150 210 148 182" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M330 262 C342 236 350 210 352 182" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M250 260 C260 225 268 195 275 165" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M250 260 C240 225 232 195 225 165" stroke="#5C3A24" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M68 225 C55 200 48 180 44 160" stroke="#6B4226" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+            <path d="M432 225 C445 200 452 180 456 160" stroke="#6B4226" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+            <path d="M215 148 C205 125 200 105 198 88" stroke="#6B4226" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+            <path d="M285 148 C295 125 300 105 302 88" stroke="#6B4226" strokeWidth="2.2" fill="none" strokeLinecap="round" />
           </g>
 
-          {/* Blossom layer - soft clusters */}
+          {/* Soft blossom clusters (watercolor cloud) */}
           <g filter="url(#blossom-glow)">
-            {/* Top canopy */}
-            <circle cx="200" cy="120" r="40" fill="url(#blossomFill1)" opacity="0.6" />
-            <circle cx="180" cy="110" r="32" fill="url(#blossomFill2)" opacity="0.5" />
-            <circle cx="220" cy="115" r="30" fill="url(#blossomFill1)" opacity="0.5" />
-            <circle cx="200" cy="100" r="28" fill="url(#blossomFill2)" opacity="0.45" />
-
-            {/* Left canopy */}
-            <circle cx="110" cy="165" r="35" fill="url(#blossomFill1)" opacity="0.6" />
-            <circle cx="95" cy="155" r="28" fill="url(#blossomFill2)" opacity="0.5" />
-            <circle cx="125" cy="180" r="25" fill="#FFB7C5" opacity="0.4" />
-            <circle cx="80" cy="185" r="30" fill="url(#blossomFill1)" opacity="0.55" />
-            <circle cx="70" cy="170" r="22" fill="url(#blossomFill2)" opacity="0.45" />
-
-            {/* Right canopy */}
-            <circle cx="290" cy="165" r="35" fill="url(#blossomFill1)" opacity="0.6" />
-            <circle cx="305" cy="155" r="28" fill="url(#blossomFill2)" opacity="0.5" />
-            <circle cx="275" cy="180" r="25" fill="#FFB7C5" opacity="0.4" />
-            <circle cx="320" cy="185" r="30" fill="url(#blossomFill1)" opacity="0.55" />
-            <circle cx="330" cy="170" r="22" fill="url(#blossomFill2)" opacity="0.45" />
-
-            {/* Mid left */}
-            <circle cx="140" cy="200" r="28" fill="url(#blossomFill1)" opacity="0.55" />
-            <circle cx="155" cy="215" r="22" fill="url(#blossomFill2)" opacity="0.45" />
-            <circle cx="120" cy="210" r="20" fill="#FFD1DC" opacity="0.4" />
-
-            {/* Mid right */}
-            <circle cx="260" cy="200" r="28" fill="url(#blossomFill1)" opacity="0.55" />
-            <circle cx="245" cy="215" r="22" fill="url(#blossomFill2)" opacity="0.45" />
-            <circle cx="280" cy="210" r="20" fill="#FFD1DC" opacity="0.4" />
-
-            {/* Center fill */}
-            <circle cx="170" cy="155" r="25" fill="url(#blossomFill1)" opacity="0.5" />
-            <circle cx="230" cy="155" r="25" fill="url(#blossomFill1)" opacity="0.5" />
-            <circle cx="200" cy="170" r="30" fill="url(#blossomFill2)" opacity="0.45" />
-            <circle cx="200" cy="145" r="22" fill="url(#blossomFill1)" opacity="0.4" />
-
-            {/* Lower branches */}
-            <circle cx="160" cy="230" r="20" fill="url(#blossomFill1)" opacity="0.5" />
-            <circle cx="240" cy="230" r="20" fill="url(#blossomFill1)" opacity="0.5" />
-            <circle cx="110" cy="235" r="22" fill="url(#blossomFill2)" opacity="0.45" />
-            <circle cx="290" cy="235" r="22" fill="url(#blossomFill2)" opacity="0.45" />
-
-            {/* Far edges */}
-            <circle cx="75" cy="205" r="22" fill="url(#blossomFill1)" opacity="0.45" />
-            <circle cx="325" cy="205" r="22" fill="url(#blossomFill1)" opacity="0.45" />
+            <ellipse cx="250" cy="140" rx="78" ry="60" fill="url(#blossomFill1)" opacity="0.62" />
+            <ellipse cx="185" cy="165" rx="64" ry="52" fill="url(#blossomFill2)" opacity="0.58" />
+            <ellipse cx="315" cy="165" rx="64" ry="52" fill="url(#blossomFill2)" opacity="0.58" />
+            <ellipse cx="250" cy="205" rx="92" ry="62" fill="url(#blossomFill1)" opacity="0.55" />
+            <ellipse cx="120" cy="215" rx="58" ry="52" fill="url(#blossomFill1)" opacity="0.56" />
+            <ellipse cx="380" cy="215" rx="58" ry="52" fill="url(#blossomFill1)" opacity="0.56" />
+            <ellipse cx="90" cy="262" rx="42" ry="38" fill="url(#blossomFill2)" opacity="0.5" />
+            <ellipse cx="410" cy="262" rx="42" ry="38" fill="url(#blossomFill2)" opacity="0.5" />
+            <ellipse cx="170" cy="280" rx="52" ry="40" fill="url(#blossomFill2)" opacity="0.5" />
+            <ellipse cx="330" cy="280" rx="52" ry="40" fill="url(#blossomFill2)" opacity="0.5" />
+            <ellipse cx="250" cy="285" rx="66" ry="42" fill="url(#blossomFill1)" opacity="0.46" />
+            <ellipse cx="250" cy="110" rx="46" ry="32" fill="url(#blossomFill2)" opacity="0.5" />
+            <ellipse cx="145" cy="140" rx="36" ry="30" fill="url(#blossomFill1)" opacity="0.48" />
+            <ellipse cx="355" cy="140" rx="36" ry="30" fill="url(#blossomFill1)" opacity="0.48" />
+            <ellipse cx="250" cy="320" rx="56" ry="30" fill="url(#blossomFill2)" opacity="0.42" />
+            <ellipse cx="75" cy="300" rx="28" ry="24" fill="url(#blossomFill1)" opacity="0.42" />
+            <ellipse cx="425" cy="300" rx="28" ry="24" fill="url(#blossomFill1)" opacity="0.42" />
           </g>
 
-          {/* Individual 5-petal flowers */}
+          {/* Moonlight wash on canopy */}
+          <ellipse cx="265" cy="185" rx="185" ry="135" fill="url(#canopyLight)" filter="url(#moonlight)" />
+
+          {/* Individual 5-petal blossoms */}
           <g filter="url(#moonlight)">
-            {blossomCluster(200, 105, 1.2, 0.9)}
-            {blossomCluster(180, 120, 1.0, 0.85)}
-            {blossomCluster(220, 118, 1.1, 0.85)}
-            {blossomCluster(160, 140, 1.0, 0.8)}
-            {blossomCluster(240, 140, 1.0, 0.8)}
-            {blossomCluster(200, 145, 0.9, 0.85)}
-            {blossomCluster(110, 160, 1.1, 0.8)}
-            {blossomCluster(95, 150, 0.9, 0.75)}
-            {blossomCluster(130, 175, 0.85, 0.8)}
-            {blossomCluster(290, 160, 1.1, 0.8)}
-            {blossomCluster(305, 150, 0.9, 0.75)}
-            {blossomCluster(270, 175, 0.85, 0.8)}
-            {blossomCluster(145, 200, 0.9, 0.75)}
-            {blossomCluster(255, 200, 0.9, 0.75)}
-            {blossomCluster(80, 180, 0.8, 0.7)}
-            {blossomCluster(320, 180, 0.8, 0.7)}
-            {blossomCluster(170, 165, 0.85, 0.75)}
-            {blossomCluster(230, 165, 0.85, 0.75)}
-            {blossomCluster(200, 175, 0.8, 0.7)}
-            {blossomCluster(75, 200, 0.75, 0.7)}
-            {blossomCluster(325, 200, 0.75, 0.7)}
-            {blossomCluster(115, 225, 0.8, 0.7)}
-            {blossomCluster(285, 225, 0.8, 0.7)}
-            {blossomCluster(160, 225, 0.75, 0.7)}
-            {blossomCluster(240, 225, 0.75, 0.7)}
-            {blossomCluster(195, 200, 0.7, 0.65)}
-            {blossomCluster(100, 140, 0.8, 0.7)}
-            {blossomCluster(300, 140, 0.8, 0.7)}
+            {BLOSSOMS.map((b, i) => blossomCluster(i, b.x, b.y, b.s, 0.9, ((i * 47) % 360) - 20))}
           </g>
 
-          {/* Scattered small blossom dots */}
-          <g opacity="0.7">
-            {Array.from({ length: 35 }, (_, i) => {
-              const angle = (i / 35) * Math.PI * 2
-              const r = 70 + Math.sin(i * 2.7) * 50
-              const cx = 200 + Math.cos(angle) * r
-              const cy = 175 + Math.sin(angle) * r * 0.65
-              const size = 2 + (i % 4) * 0.8
+          {/* Scattered pollen sparkles */}
+          <g opacity="0.75">
+            {Array.from({ length: 30 }, (_, i) => {
+              const angle = (i / 30) * Math.PI * 2
+              const r = 95 + Math.sin(i * 2.7) * 62
+              const cx = 250 + Math.cos(angle) * r
+              const cy = 205 + Math.sin(angle) * r * 0.72
               return (
                 <circle
                   key={`dot-${i}`}
                   cx={cx}
                   cy={cy}
-                  r={size}
-                  fill={i % 3 === 0 ? '#FFD1DC' : i % 3 === 1 ? '#FFB7C5' : '#FFFFFF'}
-                  opacity={0.5 + (i % 5) * 0.1}
+                  r={1.4 + (i % 4) * 0.6}
+                  fill={i % 3 === 0 ? '#FFE9A8' : i % 3 === 1 ? '#FFD1DC' : '#FFFFFF'}
+                  opacity={0.45 + (i % 5) * 0.1}
                 />
               )
             })}
           </g>
 
-          {/* Moonlight shimmer on tree */}
-          <ellipse cx="200" cy="180" rx="100" ry="80" fill="rgba(255,255,255,0.04)" filter="url(#moonlight)" />
-
-          {/* Firefly particles */}
-          {fireflies.map((f) => (
+          {/* Fireflies */}
+          {fireflies.map(f => (
             <motion.circle
               key={`firefly-${f.id}`}
               cx={f.cx}
@@ -306,21 +347,78 @@ export function CherryBlossomTree() {
               fill="#FFE87C"
               filter="url(#firefly-glow)"
               animate={{
-                opacity: [0, 0.8, 0.9, 0.4, 0],
-                cx: [f.cx, f.cx + 8, f.cx - 5, f.cx + 3, f.cx],
-                cy: [f.cy, f.cy - 10, f.cy - 5, f.cy + 5, f.cy],
+                opacity: [0, 0.85, 0.9, 0.4, 0],
+                cx: [f.cx, f.cx + 10, f.cx - 6, f.cx + 4, f.cx],
+                cy: [f.cy, f.cy - 12, f.cy - 6, f.cy + 6, f.cy],
               }}
-              transition={{
-                duration: f.duration,
-                delay: f.delay,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
+              transition={{ duration: f.duration, delay: f.delay, repeat: Infinity, ease: 'easeInOut' }}
             />
           ))}
 
-          {/* Falling petals */}
-          {fallingPetals.map((p) => (
+          {/* Butterflies */}
+          <motion.g
+            animate={{ x: [0, 30, 14, -16, 0], y: [0, -20, -36, -14, 0], rotate: [-8, 6, -4, 8, -8] }}
+            transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <g transform="translate(150 165)">
+              <motion.ellipse
+                cx={-5}
+                cy={0}
+                rx={6.5}
+                ry={4.2}
+                fill="url(#wingGrad)"
+                transform="rotate(-25)"
+                opacity={0.95}
+                animate={{ scaleY: [1, 0.55, 1] }}
+                transition={{ duration: 0.5, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              <motion.ellipse
+                cx={5}
+                cy={0}
+                rx={6.5}
+                ry={4.2}
+                fill="url(#wingGrad)"
+                transform="rotate(25)"
+                opacity={0.95}
+                animate={{ scaleY: [1, 0.55, 1] }}
+                transition={{ duration: 0.5, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              <ellipse cx={0} cy={0} rx={1.3} ry={4} fill="#FFE9A8" />
+            </g>
+          </motion.g>
+          <motion.g
+            animate={{ x: [0, -26, -10, 18, 0], y: [0, -14, -30, -10, 0], rotate: [6, -6, 4, -8, 6] }}
+            transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <g transform="translate(340 135)">
+              <motion.ellipse
+                cx={-5}
+                cy={0}
+                rx={5.5}
+                ry={3.6}
+                fill="url(#wingGrad)"
+                transform="rotate(-25)"
+                opacity={0.9}
+                animate={{ scaleY: [1, 0.55, 1] }}
+                transition={{ duration: 0.45, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              <motion.ellipse
+                cx={5}
+                cy={0}
+                rx={5.5}
+                ry={3.6}
+                fill="url(#wingGrad)"
+                transform="rotate(25)"
+                opacity={0.9}
+                animate={{ scaleY: [1, 0.55, 1] }}
+                transition={{ duration: 0.45, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              <ellipse cx={0} cy={0} rx={1.1} ry={3.4} fill="#FFE9A8" />
+            </g>
+          </motion.g>
+
+          {/* Falling petals from the tree */}
+          {fallingPetals.map(p => (
             <motion.ellipse
               key={`petal-${p.id}`}
               cx={p.startX}
@@ -328,19 +426,14 @@ export function CherryBlossomTree() {
               rx={p.size}
               ry={p.size * 0.6}
               fill={p.color}
-              opacity={0.8}
+              opacity={0.85}
               animate={{
-                cy: [p.startY, 500],
+                cy: [p.startY, 600],
                 cx: [p.startX, p.startX + p.driftX],
-                opacity: [0.8, 0.6, 0],
+                opacity: [0.85, 0.7, 0],
                 rotate: [0, 360, 720],
               }}
-              transition={{
-                duration: p.duration,
-                delay: p.delay,
-                repeat: Infinity,
-                ease: 'easeIn',
-              }}
+              transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, ease: 'easeIn' }}
             />
           ))}
         </svg>

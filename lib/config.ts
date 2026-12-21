@@ -6,9 +6,10 @@ export interface Anniversary {
 }
 
 export const CONFIG = {
-  partner1: '小明',
-  partner2: '小红',
-  startDate: '2024-01-01T00:00:00+08:00',
+  partner1: '龚涛',
+  partner2: '郭燕锦',
+  startDate: '2026-08-30T20:00:00+08:00',
+  sweetMessage: '遇见你，是我最好的运气',
   musicUrl: '',
   anniversaries: [
     { name: '情人节', date: '02-14' },

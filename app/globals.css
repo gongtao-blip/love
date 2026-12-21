@@ -112,7 +112,7 @@ body {
 @keyframes shooting-star {
   0% {
     opacity: 0;
-    transform: rotate(25deg) translateX(0);
+    transform: rotate(28deg) translateX(0);
   }
   5% {
     opacity: 1;
@@ -122,11 +122,171 @@ body {
   }
   100% {
     opacity: 0;
-    transform: rotate(25deg) translateX(200px);
+    transform: rotate(28deg) translateX(260px);
   }
 }
 
 .shooting-star {
   pointer-events: none;
+}
+
+/* Handwriting font (subset) */
+@font-face {
+  font-family: 'HandWrite';
+  src: url('/fonts/mashanzheng-subset.ttf') format('truetype');
+  font-display: swap;
+}
+
+.font-hand {
+  font-family: 'HandWrite', 'Kaiti SC', 'STKaiti', 'KaiTi', '楷体', serif;
+}
+
+/* Timer (ceremonial style) */
+.timer-label {
+  font-size: 0.85rem;
+  letter-spacing: 0.35em;
+  text-indent: 0.35em;
+  color: rgba(255, 221, 170, 0.92);
+  text-shadow: 0 0 12px rgba(255, 200, 130, 0.45);
+  margin-bottom: 0.15rem;
+}
+
+.timer-days {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2rem;
+  line-height: 1.05;
+}
+
+.timer-unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  margin: 0 0.35rem;
+}
+
+.timer-num {
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFE3EE 55%, #FFB7D0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 105, 180, 0.45)) drop-shadow(0 0 22px rgba(255, 20, 147, 0.25));
+}
+
+.timer-suffix {
+  font-size: 0.95rem;
+  color: rgba(255, 228, 236, 0.9);
+  text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+}
+
+.timer-clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2rem;
+  margin-top: 0.3rem;
+  color: rgba(255, 232, 240, 0.95);
+  text-shadow: 0 0 12px rgba(255, 105, 180, 0.55), 0 0 24px rgba(180, 120, 255, 0.3);
+}
+
+.timer-clock-num {
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+
+.timer-clock-unit {
+  font-size: 0.72rem;
+  opacity: 0.8;
+  margin-right: 0.35rem;
+}
+
+/* Names */
+.name-text {
+  font-size: 2.1rem;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  background: linear-gradient(120deg, #FFF6E5 0%, #FFE3EE 35%, #FFB7D0 70%, #FFE9A8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 105, 180, 0.55)) drop-shadow(0 0 22px rgba(255, 20, 147, 0.3));
+}
+
+.name-heart {
+  font-size: 1.35rem;
+  filter: drop-shadow(0 0 8px rgba(255, 20, 147, 0.85)) drop-shadow(0 0 18px rgba(255, 105, 180, 0.5));
+  animation: pulse-heart 1.5s ease-in-out infinite;
+  display: inline-block;
+}
+
+.sweet-message {
+  margin-top: 0.15rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 235, 242, 0.92);
+  text-shadow: 0 0 12px rgba(255, 105, 180, 0.5);
+}
+
+.daily-quote {
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: rgba(255, 214, 232, 0.72);
+  text-shadow: 0 0 10px rgba(255, 105, 180, 0.35);
+}
+
+/* Star glint cross sparkles */
+.star-glint {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: star-twinkle 2.2s ease-in-out infinite;
+}
+
+.star-glint::before,
+.star-glint::after {
+  content: '';
+  position: absolute;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+}
+
+.star-glint::before {
+  width: 18px;
+  height: 1px;
+  left: -9px;
+  top: 0;
+}
+
+.star-glint::after {
+  width: 1px;
+  height: 18px;
+  left: 0;
+  top: -9px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+}
+
+/* Layered sakura petal fall */
+@keyframes sakura-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--po, 0.8);
+  }
+  50% {
+    transform: translate3d(var(--sway, 40px), 52vh, 0) rotate(320deg);
+  }
+  100% {
+    transform: translate3d(var(--drift, 80px), 108vh, 0) rotate(680deg);
+    opacity: 0;
+  }
 }
 

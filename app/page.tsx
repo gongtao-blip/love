@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CONFIG } from '@/lib/config'
 import { getDemoPhotos } from '@/lib/supabase'
+import { getDailyQuote } from '@/lib/quotes'
 import { StarryBackground } from './components/StarryBackground'
 import { CherryBlossomTree } from './components/CherryBlossomTree'
 import { PhotoCarousel } from './components/PhotoCarousel'
@@ -18,9 +19,11 @@ import { PhotoUpload } from './components/PhotoUpload'
 export default function Home() {
   const [photos, setPhotos] = useState<readonly string[]>([...getDemoPhotos()])
   const [loaded, setLoaded] = useState(false)
+  const [quote, setQuote] = useState('')
 
   useEffect(() => {
     const timer = setTimeout(() => setLoaded(true), 100)
+    setQuote(getDailyQuote())
     return () => clearTimeout(timer)
   }, [])
 
@@ -85,7 +88,7 @@ export default function Home() {
             className="absolute left-1/2 -translate-x-1/2"
             style={{ bottom: '2%', zIndex: 30 }}
           >
-            <NamesDisplay partner1={CONFIG.partner1} partner2={CONFIG.partner2} />
+            <NamesDisplay partner1={CONFIG.partner1} partner2={CONFIG.partner2} message={CONFIG.sweetMessage} quote={quote} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -97,7 +100,7 @@ export default function Home() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.5, duration: 0.6 }}
-            className="absolute top-8 left-0 right-0 px-4"
+            className="absolute top-5 left-0 right-0 px-4"
             style={{ zIndex: 30 }}
           >
             <RealtimeTimer startDate={CONFIG.startDate} />
