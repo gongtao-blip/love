@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 interface Star {
   readonly id: number
@@ -54,6 +54,23 @@ export function StarryBackground() {
     []
   )
 
+  const [parallax, setParallax] = useState({ x: 0, y: 0 })
+
+  useEffect(() => {
+    let raf = 0
+    const onMove = (e: PointerEvent) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 2
+      const y = (e.clientY / window.innerHeight - 0.5) * 2
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => setParallax({ x, y }))
+    }
+    window.addEventListener('pointermove', onMove)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('pointermove', onMove)
+    }
+  }, [])
+
   return (
     <div className="fixed inset-0" style={{ zIndex: 0 }}>
       {/* Night sky gradient */}
@@ -63,6 +80,15 @@ export function StarryBackground() {
           background: 'linear-gradient(180deg, #070b22 0%, #120a2e 40%, #1a0533 100%)',
         }}
       />
+
+      <div
+        className="absolute"
+        style={{
+          inset: '-24px',
+          transform: `translate3d(${parallax.x * -16}px, ${parallax.y * -12}px, 0)` ,
+          transition: 'transform 0.45s ease-out',
+        }}
+      >
 
       {/* Milky Way band */}
       <div
@@ -235,6 +261,7 @@ export function StarryBackground() {
           }}
         />
       ))}
+      </div>
     </div>
   )
 }

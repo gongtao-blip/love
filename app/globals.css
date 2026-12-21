@@ -290,3 +290,38 @@ body {
   }
 }
 
+/* Milestone progress */
+.milestone {
+  margin-top: 0.45rem;
+  text-align: center;
+}
+
+.milestone-text {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 224, 236, 0.8);
+  text-shadow: 0 0 10px rgba(255, 105, 180, 0.4);
+}
+
+.milestone-text b {
+  color: #FFE9A8;
+  font-weight: 600;
+}
+
+.milestone-bar {
+  width: 150px;
+  height: 4px;
+  margin: 0.3rem auto 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.milestone-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FF8BB0, #FFD1DC, #FFE9A8);
+  box-shadow: 0 0 10px rgba(255, 105, 180, 0.6);
+  transition: width 0.6s ease;
+}
+

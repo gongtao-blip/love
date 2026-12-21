@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
+import type { CSSProperties } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CONFIG } from '@/lib/config'
 import { getDemoPhotos } from '@/lib/supabase'
@@ -15,6 +16,9 @@ import { HeartParticles } from './components/HeartParticles'
 import { MusicControl } from './components/MusicControl'
 import { AnniversaryCards } from './components/AnniversaryCards'
 import { PhotoUpload } from './components/PhotoUpload'
+import { LoveLetter } from './components/LoveLetter'
+import { Milestone } from './components/Milestone'
+import { Fireworks } from './components/Fireworks'
 
 export default function Home() {
   const [photos, setPhotos] = useState<readonly string[]>([...getDemoPhotos()])
@@ -32,7 +36,10 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden">
+    <div
+      className="relative w-screen h-screen overflow-hidden"
+      style={{ '--tree-h': 'min(84vmin, 62vh)' } as unknown as CSSProperties}
+    >
       {/* Starry night background */}
       <StarryBackground />
 
@@ -89,6 +96,7 @@ export default function Home() {
             style={{ bottom: '2%', zIndex: 30 }}
           >
             <NamesDisplay partner1={CONFIG.partner1} partner2={CONFIG.partner2} message={CONFIG.sweetMessage} quote={quote} />
+            <Milestone anniversaries={CONFIG.anniversaries} startDate={CONFIG.startDate} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -132,6 +140,12 @@ export default function Home() {
 
       {/* Photo Upload Button */}
       <PhotoUpload onPhotosAdded={handlePhotosAdded} />
+
+      {/* Love Letter */}
+      <LoveLetter lines={CONFIG.loveLetter} signature={CONFIG.loveLetterSignature} />
+
+      {/* Fireworks */}
+      <Fireworks />
     </div>
   )
 }

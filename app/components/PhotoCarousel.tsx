@@ -18,8 +18,8 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
     position: 'absolute',
     left: 0,
     top: 0,
-    width: 'clamp(92px, 11vmin, 126px)',
-    height: 'clamp(108px, 13vmin, 148px)',
+    width: 'clamp(84px, 11vmin, 126px)',
+    height: 'clamp(96px, 13vmin, 148px)',
     padding: '6px 6px 20px',
     borderRadius: '6px',
     background: '#fffdf8',
@@ -28,10 +28,11 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
     backfaceVisibility: 'hidden',
     cursor: 'pointer',
     overflow: 'hidden',
+    pointerEvents: 'auto',
   }
 
   const cardTransform = (angle: number, tilt: number, isHovered: boolean) =>
-    `translate(-50%, -50%) rotateY(${angle}deg) translateZ(${isHovered ? 'calc(var(--ring, 200px) + 46px)' : 'var(--ring, 200px)'}) rotate(${tilt}deg) scale(${isHovered ? 1.5 : 1})`
+    `translate(-50%, -50%) rotateY(${angle}deg) translateZ(${isHovered ? 'calc(var(--ring, 200px) + 40px)' : 'var(--ring, 200px)'}) rotate(${tilt}deg) scale(${isHovered ? 1.4 : 1})`
 
   const cardShadow = (isHovered: boolean) =>
     isHovered
@@ -41,15 +42,24 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
   return (
     <>
       <div
-        className="absolute inset-0"
-        style={{ zIndex: 5, perspective: '900px', perspectiveOrigin: '50% 24%' }}
+        className="absolute left-0 right-0"
+        style={{
+          top: '142px',
+          bottom: 'calc(var(--tree-h, 62vh) + 1vh)',
+          zIndex: 5,
+          perspective: '900px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          pointerEvents: 'none',
+        }}
       >
         {/* Soft dark halo behind the ring so photos pop against sky & blossoms */}
         <div
           className="absolute pointer-events-none"
           style={{
             left: '50%',
-            top: '24%',
+            top: '50%',
             width: 'clamp(360px, 66vmin, 640px)',
             height: 'clamp(360px, 66vmin, 640px)',
             transform: 'translate(-50%, -50%)',
@@ -62,9 +72,7 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
         <div
           style={
             {
-              position: 'absolute',
-              left: '50%',
-              top: '24%',
+              position: 'relative',
               width: 0,
               height: 0,
               transformStyle: 'preserve-3d',
