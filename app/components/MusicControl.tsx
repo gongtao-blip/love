@@ -218,21 +218,6 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
     setIsPlaying(p => !p)
   }, [isPlaying])
 
-  useEffect(() => {
-    const handleFirstInteraction = () => {
-      if (!hasStarted) startMusic()
-    }
-
-    if (!hasStarted) {
-      window.addEventListener('touchstart', handleFirstInteraction, { once: true })
-      window.addEventListener('click', handleFirstInteraction, { once: true })
-    }
-
-    return () => {
-      window.removeEventListener('touchstart', handleFirstInteraction)
-      window.removeEventListener('click', handleFirstInteraction)
-    }
-  }, [hasStarted, startMusic])
 
   return (
     <button

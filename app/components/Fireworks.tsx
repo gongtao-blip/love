@@ -55,7 +55,17 @@ export function Fireworks() {
   const greetTimers = useRef<number[]>([])
 
   useEffect(() => {
+    const onGreeting = (e: Event) => {
+      const src = (e as CustomEvent<string>).detail
+      if (src !== 'fireworks') {
+        greetTimers.current.forEach(t => window.clearTimeout(t))
+        greetTimers.current = []
+        setGreetShow(false)
+      }
+    }
+    window.addEventListener('greeting-start', onGreeting)
     return () => {
+      window.removeEventListener('greeting-start', onGreeting)
       greetTimers.current.forEach(t => window.clearTimeout(t))
     }
   }, [])
@@ -593,6 +603,7 @@ export function Fireworks() {
         type="button"
         onClick={e => {
           e.stopPropagation()
+          window.dispatchEvent(new CustomEvent('greeting-start', { detail: 'fireworks' }))
           launchRef.current?.()
           greetTimers.current.forEach(t => window.clearTimeout(t))
           setGreetShow(false)

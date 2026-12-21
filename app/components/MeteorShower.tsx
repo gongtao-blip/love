@@ -33,11 +33,23 @@ export function MeteorShower() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const launchRef = useRef<(() => void) | null>(null)
   const timersRef = useRef<number[]>([])
+  const textTimersRef = useRef<number[]>([])
   const [showText, setShowText] = useState(false)
 
   useEffect(() => {
+    const onGreeting = (e: Event) => {
+      const src = (e as CustomEvent<string>).detail
+      if (src !== 'meteor') {
+        textTimersRef.current.forEach(t => window.clearTimeout(t))
+        textTimersRef.current = []
+        setShowText(false)
+      }
+    }
+    window.addEventListener('greeting-start', onGreeting)
     return () => {
+      window.removeEventListener('greeting-start', onGreeting)
       timersRef.current.forEach(t => window.clearTimeout(t))
+      textTimersRef.current.forEach(t => window.clearTimeout(t))
     }
   }, [])
 
@@ -231,12 +243,14 @@ export function MeteorShower() {
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation()
+    window.dispatchEvent(new CustomEvent('greeting-start', { detail: 'meteor' }))
     timersRef.current.forEach(t => window.clearTimeout(t))
     timersRef.current = []
+    textTimersRef.current.forEach(t => window.clearTimeout(t))
+    textTimersRef.current = []
     setShowText(false)
     launchRef.current?.()
-    timersRef.current = [
-      ...timersRef.current,
+    textTimersRef.current = [
       window.setTimeout(() => setShowText(true), 900),
       window.setTimeout(() => setShowText(false), 7200),
     ]
