@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CONFIG } from '@/lib/config'
 import { getDemoPhotos } from '@/lib/supabase'
-import { getDailyQuoteIndex, getQuoteAt } from '@/lib/quotes'
+import { getDailyQuoteIndex, getQuoteAt, TOTAL_QUOTES } from '@/lib/quotes'
 import { StarryBackground } from './components/StarryBackground'
 import { CherryBlossomTree } from './components/CherryBlossomTree'
 import { PhotoCarousel } from './components/PhotoCarousel'
@@ -32,17 +32,26 @@ export default function Home() {
   const [quote, setQuote] = useState('')
   const [xmas] = useState(() => isChristmasSeason())
   const namesRef = useRef<HTMLDivElement | null>(null)
-  const quoteSeqRef = useRef(0)
+  const quoteIdxRef = useRef(0)
 
   useEffect(() => {
     const timer = setTimeout(() => setLoaded(true), 100)
+    let start = (getDailyQuoteIndex() + Math.floor(Math.random() * TOTAL_QUOTES)) % TOTAL_QUOTES
     try {
-      const saved = Number(window.localStorage.getItem('lt_quote_seq') || '0')
-      quoteSeqRef.current = Number.isFinite(saved) ? saved : 0
+      const raw = window.localStorage.getItem('lt_quote_idx')
+      if (raw !== null) {
+        const saved = Number(raw)
+        if (Number.isFinite(saved)) {
+          start = ((Math.trunc(saved) % TOTAL_QUOTES) + TOTAL_QUOTES) % TOTAL_QUOTES
+        }
+      } else {
+        window.localStorage.setItem('lt_quote_idx', String(start))
+      }
     } catch {
-      quoteSeqRef.current = 0
+      // storage unavailable: random start each load
     }
-    setQuote(getQuoteAt(getDailyQuoteIndex() + quoteSeqRef.current))
+    quoteIdxRef.current = start
+    setQuote(getQuoteAt(start))
     return () => clearTimeout(timer)
   }, [])
 
@@ -75,13 +84,14 @@ export default function Home() {
   }, [])
 
   const handleNextQuote = useCallback(() => {
-    quoteSeqRef.current += 1
+    const next = (quoteIdxRef.current + 1) % TOTAL_QUOTES
+    quoteIdxRef.current = next
     try {
-      window.localStorage.setItem('lt_quote_seq', String(quoteSeqRef.current))
+      window.localStorage.setItem('lt_quote_idx', String(next))
     } catch {
-      // storage unavailable
+      // storage unavailable: in-memory sequence continues
     }
-    setQuote(getQuoteAt(getDailyQuoteIndex() + quoteSeqRef.current))
+    setQuote(getQuoteAt(next))
   }, [])
 
   return (

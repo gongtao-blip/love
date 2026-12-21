@@ -172,34 +172,53 @@ const LINE24: readonly string[] = [
   '心动这件事我认栽了。', '你不说话的时候最可爱。', '不许反驳，我说了算。',
 ]
 
-function decode(i: number, bases: readonly number[]): number[] {
-  const out: number[] = []
-  let n = i
-  for (const b of bases) {
-    out.push(n % b)
-    n = Math.floor(n / b)
+function permutations3(arrLen: number, cap: number): Array<[number, number, number]> {
+  const out: Array<[number, number, number]> = []
+  for (let a = 0; a < arrLen; a++) {
+    for (let b = 0; b < arrLen; b++) {
+      if (b === a) continue
+      for (let c = 0; c < arrLen; c++) {
+        if (c === a || c === b) continue
+        out.push([a, b, c])
+        if (out.length >= cap) return out
+      }
+    }
   }
   return out
 }
 
+const PERM18: readonly (readonly [number, number, number])[] = permutations3(18, 4000)
+const PERM12: readonly (readonly [number, number, number])[] = permutations3(12, 1200)
+
 const tA = (i: number): string => {
-  const [a, b, c] = decode(i, [18, 18, 18])
+  const [a, b, c] = PERM18[i % PERM18.length]
   return `我${ACT18[a]}的时候，满脑子都是你；我${ACT18[b]}的时候，眼里全是你；我连${ACT18[c]}的时候，心里想的还是你。`
 }
 
 const tB = (i: number): string => {
-  const [d, a, b, c] = decode(i, [10, 12, 12, 12])
+  const d = i % 10
+  const [a, b, c] = PERM12[Math.floor(i / 10) % PERM12.length]
   return `你是我的${D10[d]}，${CLAUSE12[a]}，${CLAUSE12[b]}，连${CLAUSE12[c]}都是你。`
 }
 
 const tF = (i: number): string => {
-  const [a, b, c] = decode(i, [18, 18, 18])
+  const [a, b, c] = PERM18[(i + 1777) % PERM18.length]
   return `我想和你一起${ACT18[a]}，一起${ACT18[b]}，一起${ACT18[c]}，然后一起慢慢变老。`
 }
 
 const tD = (i: number): string => {
-  const [a, b, c, d, e] = decode(i, [12, 12, 12, 12, 12])
-  return `如果${COND12[a]}，我就${PROMISE12[b]}；如果${COND12[c]}，我就${PROMISE12[d]}；可哪有那么多如果，我就是${TAIL12[e]}。`
+  let n = i
+  const e = n % 12
+  n = Math.floor(n / 12)
+  const c2idx = n % 11
+  n = Math.floor(n / 11)
+  const p2 = n % 12
+  n = Math.floor(n / 12)
+  const p1 = n % 12
+  n = Math.floor(n / 12)
+  const c1 = n % 12
+  const c2 = c2idx < c1 ? c2idx : c2idx + 1
+  return `如果${COND12[c1]}，我就${PROMISE12[p1]}；如果${COND12[c2]}，我就${PROMISE12[p2]}；可哪有那么多如果，我就是${TAIL12[e]}。`
 }
 
 const tC = (i: number): string => {
