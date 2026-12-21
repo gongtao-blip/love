@@ -22,7 +22,7 @@ function createPetal(id: number, layer: 0 | 1 | 2): Petal {
   const sizeRange = layer === 0 ? [8, 13] : layer === 1 ? [14, 20] : [22, 32]
   const durRange = layer === 0 ? [9, 14] : layer === 1 ? [6, 10] : [5, 8]
   const opacity = layer === 0 ? 0.45 : layer === 1 ? 0.78 : 0.7
-  const blur = layer === 0 ? 0.5 : layer === 1 ? 0 : 1.6
+  const blur = 0
   return {
     id,
     left: Math.random() * 100,
@@ -41,12 +41,12 @@ export function SakuraPetals() {
   const [petals, setPetals] = useState<Petal[]>([])
 
   useEffect(() => {
-    const initial: Petal[] = Array.from({ length: 26 }, (_, i) =>
+    const initial: Petal[] = Array.from({ length: 14 }, (_, i) =>
       createPetal(i, (i % 3) as 0 | 1 | 2)
     )
     setPetals(initial)
 
-    let counter = 26
+    let counter = 14
     const interval = setInterval(() => {
       const layer = (counter % 3) as 0 | 1 | 2
       setPetals(prev => {
@@ -56,7 +56,7 @@ export function SakuraPetals() {
         return next
       })
       counter++
-    }, 1100)
+    }, 1600)
 
     return () => clearInterval(interval)
   }, [])

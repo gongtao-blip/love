@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
 interface Star {
   readonly id: number
@@ -51,6 +51,8 @@ interface Bokeh {
 }
 
 export function StarryBackground() {
+  const layerRef = useRef<HTMLDivElement | null>(null)
+
   const stars = useMemo<readonly Star[]>(() => {
     const result: Star[] = []
     let s = 42
@@ -58,16 +60,16 @@ export function StarryBackground() {
       s = (s * 16807) % 2147483647
       return s / 2147483647
     }
-    for (let i = 0; i < 210; i++) {
+    for (let i = 0; i < 96; i++) {
       result.push({
         id: i,
         x: rng() * 100,
         y: rng() * 100,
-        size: 0.5 + rng() * 2.1,
+        size: 0.5 + rng() * 2.0,
         opacity: 0.28 + rng() * 0.72,
-        animDuration: 1.2 + rng() * 3.4,
+        animDuration: 1.4 + rng() * 3.2,
         animDelay: rng() * 4,
-        glint: i % 12 === 0,
+        glint: i % 14 === 0,
       })
     }
     return result
@@ -80,7 +82,7 @@ export function StarryBackground() {
       s = (s * 16807) % 2147483647
       return s / 2147483647
     }
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 36; i++) {
       const t = rng()
       const x = t * 100
       const baseY = 62 - 28 * t
@@ -89,9 +91,9 @@ export function StarryBackground() {
         id: i,
         x,
         y,
-        size: 0.6 + rng() * 1.3,
+        size: 0.8 + rng() * 1.4,
         opacity: 0.25 + rng() * 0.55,
-        dur: 1.6 + rng() * 2.6,
+        dur: 1.8 + rng() * 2.6,
         delay: rng() * 4,
       })
     }
@@ -105,7 +107,6 @@ export function StarryBackground() {
       { id: 2, x: 68, y: 34, size: 2.4, dur: 2.9, delay: 2.6, hue: '220, 220, 255' },
       { id: 3, x: 32, y: 42, size: 2.6, dur: 3.7, delay: 0.9, hue: '255, 235, 210' },
       { id: 4, x: 52, y: 8, size: 2.2, dur: 2.6, delay: 3.3, hue: '255, 225, 245' },
-      { id: 5, x: 10, y: 33, size: 2.0, dur: 4.4, delay: 2.0, hue: '230, 220, 255' },
     ],
     []
   )
@@ -113,10 +114,9 @@ export function StarryBackground() {
   const shootingStars = useMemo<readonly ShootingStar[]>(
     () => [
       { id: 0, x: 8, y: 4, delay: 3, duration: 1.4 },
-      { id: 1, x: 34, y: 10, delay: 9, duration: 1.8 },
-      { id: 2, x: 62, y: 16, delay: 16, duration: 1.5 },
-      { id: 3, x: 18, y: 24, delay: 24, duration: 2.0 },
-      { id: 4, x: 46, y: 6, delay: 31, duration: 1.3 },
+      { id: 1, x: 34, y: 10, delay: 10, duration: 1.8 },
+      { id: 2, x: 62, y: 16, delay: 18, duration: 1.5 },
+      { id: 3, x: 18, y: 24, delay: 26, duration: 2.0 },
     ],
     []
   )
@@ -128,12 +128,12 @@ export function StarryBackground() {
       s = (s * 16807) % 2147483647
       return s / 2147483647
     }
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 8; i++) {
       result.push({
         id: i,
         left: rng() * 100,
-        size: 3 + rng() * 6,
-        dur: 14 + rng() * 14,
+        size: 4 + rng() * 6,
+        dur: 16 + rng() * 14,
         delay: rng() * 16,
         dx: (rng() - 0.5) * 60,
       })
@@ -141,17 +141,19 @@ export function StarryBackground() {
     return result
   }, [])
 
-  const [parallax, setParallax] = useState({ x: 0, y: 0 })
-
   useEffect(() => {
     let raf = 0
     const onMove = (e: PointerEvent) => {
       const x = (e.clientX / window.innerWidth - 0.5) * 2
       const y = (e.clientY / window.innerHeight - 0.5) * 2
       cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => setParallax({ x, y }))
+      raf = requestAnimationFrame(() => {
+        if (layerRef.current) {
+          layerRef.current.style.transform = `translate3d(${x * -16}px, ${y * -10}px, 0)`
+        }
+      })
     }
-    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointermove', onMove, { passive: true })
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onMove)
@@ -169,85 +171,66 @@ export function StarryBackground() {
         }}
       />
 
-      {/* Horizon glow behind tree */}
+      {/* Horizon glow behind tree (soft radial gradient, no blur filter) */}
       <div
         className="absolute pointer-events-none"
         style={{
           left: '50%',
-          bottom: '-18%',
-          width: '120vw',
-          height: '55vh',
+          bottom: '-22%',
+          width: '130vw',
+          height: '62vh',
           transform: 'translateX(-50%)',
           background:
-            'radial-gradient(ellipse at center, rgba(255,105,180,0.20) 0%, rgba(160,80,255,0.12) 42%, transparent 72%)',
-          filter: 'blur(30px)',
+            'radial-gradient(ellipse at center, rgba(255,105,180,0.22) 0%, rgba(160,80,255,0.13) 34%, rgba(120,60,220,0.05) 55%, transparent 72%)',
         }}
       />
 
       <div
+        ref={layerRef}
         className="absolute"
-        style={{
-          inset: '-24px',
-          transform: `translate3d(${parallax.x * -18}px, ${parallax.y * -12}px, 0)`,
-          transition: 'transform 0.5s ease-out',
-        }}
+        style={{ inset: '-24px', transition: 'transform 0.5s ease-out', willChange: 'transform' }}
       >
-        {/* Aurora ribbons */}
+        {/* Aurora ribbons (radial gradients, animated transforms only) */}
         <div
           className="absolute pointer-events-none"
           style={{
-            left: '-12%',
-            top: '6%',
-            width: '64vw',
-            height: '30vh',
-            borderRadius: '50%',
-            background:
-              'linear-gradient(100deg, rgba(90,70,255,0) 0%, rgba(120,90,255,0.20) 35%, rgba(255,120,210,0.22) 60%, rgba(90,70,255,0) 100%)',
-            filter: 'blur(46px)',
-            animation: 'aurora-drift 30s ease-in-out infinite alternate',
-          }}
-        />
-        <div
-          className="absolute pointer-events-none"
-          style={{
-            right: '-14%',
-            top: '14%',
-            width: '58vw',
+            left: '-14%',
+            top: '2%',
+            width: '56vw',
             height: '26vh',
             borderRadius: '50%',
             background:
-              'linear-gradient(260deg, rgba(255,140,190,0) 0%, rgba(255,140,190,0.18) 40%, rgba(120,200,255,0.16) 65%, rgba(120,200,255,0) 100%)',
-            filter: 'blur(52px)',
-            animation: 'aurora-drift 38s ease-in-out -8s infinite alternate-reverse',
+              'radial-gradient(ellipse at 40% 50%, rgba(120,90,255,0.22) 0%, rgba(255,120,210,0.15) 38%, rgba(120,90,255,0.05) 62%, transparent 78%)',
+            animation: 'aurora-drift 30s ease-in-out infinite alternate',
+            willChange: 'transform',
           }}
         />
         <div
           className="absolute pointer-events-none"
           style={{
-            left: '10%',
-            top: '30%',
-            width: '50vw',
+            right: '-16%',
+            top: '10%',
+            width: '52vw',
             height: '24vh',
             borderRadius: '50%',
             background:
-              'linear-gradient(80deg, rgba(180,120,255,0) 0%, rgba(180,120,255,0.14) 45%, rgba(255,160,220,0.14) 70%, rgba(180,120,255,0) 100%)',
-            filter: 'blur(60px)',
-            animation: 'aurora-drift 44s ease-in-out -16s infinite alternate',
+              'radial-gradient(ellipse at 60% 50%, rgba(255,140,190,0.18) 0%, rgba(120,200,255,0.14) 40%, rgba(255,140,190,0.04) 65%, transparent 78%)',
+            animation: 'aurora-drift 38s ease-in-out -8s infinite alternate-reverse',
+            willChange: 'transform',
           }}
         />
 
-        {/* Milky Way band */}
+        {/* Milky Way band (soft linear gradient, no blur filter) */}
         <div
           className="absolute pointer-events-none"
           style={{
             left: '-20%',
-            top: '2%',
+            top: '0%',
             width: '140%',
-            height: '44%',
+            height: '46%',
             transform: 'rotate(-17deg)',
             background:
-              'linear-gradient(180deg, transparent 0%, rgba(110,80,225,0.10) 30%, rgba(255,170,225,0.16) 50%, rgba(110,80,225,0.10) 70%, transparent 100%)',
-            filter: 'blur(26px)',
+              'linear-gradient(180deg, transparent 0%, rgba(110,80,225,0.07) 22%, rgba(255,170,225,0.14) 44%, rgba(225,205,255,0.16) 50%, rgba(255,170,225,0.14) 56%, rgba(110,80,225,0.07) 78%, transparent 100%)',
           }}
         />
         <div
@@ -256,29 +239,27 @@ export function StarryBackground() {
             left: '-10%',
             top: '12%',
             width: '120%',
-            height: '11%',
+            height: '9%',
             transform: 'rotate(-17deg)',
             background:
-              'linear-gradient(90deg, transparent 0%, rgba(255,225,240,0.12) 30%, rgba(225,200,255,0.2) 50%, rgba(255,225,240,0.12) 70%, transparent 100%)',
-            filter: 'blur(18px)',
+              'linear-gradient(90deg, transparent 0%, rgba(255,225,240,0.10) 28%, rgba(225,200,255,0.16) 50%, rgba(255,225,240,0.10) 72%, transparent 100%)',
           }}
         />
 
-        {/* Nebula glow effects */}
+        {/* nebula glows */}
         <div
-          className="absolute"
+          className="absolute pointer-events-none"
           style={{
-            width: '60vw',
-            height: '60vh',
+            width: '62vw',
+            height: '58vh',
             top: '8%',
-            left: '18%',
+            left: '16%',
             background:
               'radial-gradient(ellipse, rgba(130,45,195,0.16) 0%, rgba(80,20,140,0.07) 40%, transparent 70%)',
-            filter: 'blur(60px)',
           }}
         />
         <div
-          className="absolute"
+          className="absolute pointer-events-none"
           style={{
             width: '50vw',
             height: '50vh',
@@ -286,7 +267,6 @@ export function StarryBackground() {
             right: '8%',
             background:
               'radial-gradient(ellipse, rgba(210,70,150,0.12) 0%, rgba(140,30,80,0.06) 40%, transparent 70%)',
-            filter: 'blur(80px)',
           }}
         />
 
@@ -298,16 +278,16 @@ export function StarryBackground() {
             right: '12%',
             width: '76px',
             height: '76px',
-            animation: 'glow-pulse 4s ease-in-out infinite',
+            animation: 'glow-pulse 4.5s ease-in-out infinite',
           }}
         >
           <div
             style={{
               position: 'absolute',
-              inset: '-22px',
+              inset: '-26px',
               borderRadius: '50%',
               background:
-                'radial-gradient(circle, rgba(255,236,180,0.32) 0%, rgba(255,228,181,0.12) 45%, transparent 70%)',
+                'radial-gradient(circle, rgba(255,236,180,0.34) 0%, rgba(255,228,181,0.13) 42%, transparent 70%)',
             }}
           />
           <div
@@ -318,7 +298,7 @@ export function StarryBackground() {
               background:
                 'radial-gradient(circle at 35% 35%, #FFF8DC 0%, #FFE4B5 40%, #DEB887 80%)',
               boxShadow:
-                '0 0 34px 12px rgba(255,248,220,0.34), 0 0 70px 24px rgba(255,228,181,0.17), 0 0 120px 46px rgba(255,228,181,0.08)',
+                '0 0 34px 12px rgba(255,248,220,0.34), 0 0 70px 24px rgba(255,228,181,0.17)',
             }}
           />
           <div
@@ -334,35 +314,20 @@ export function StarryBackground() {
           />
         </div>
 
-        {/* Soft clouds drifting near moon */}
+        {/* Soft clouds drifting near moon (radial gradients) */}
         <div
           className="absolute pointer-events-none"
           style={{
             top: '16%',
-            left: '52%',
+            left: '50%',
             width: '44vw',
             maxWidth: '420px',
-            height: '56px',
+            height: '70px',
             borderRadius: '50%',
             background:
-              'radial-gradient(ellipse, rgba(190,180,255,0.16) 0%, rgba(190,180,255,0.06) 55%, transparent 75%)',
-            filter: 'blur(18px)',
+              'radial-gradient(ellipse at center, rgba(190,180,255,0.16) 0%, rgba(190,180,255,0.06) 45%, transparent 72%)',
             animation: 'cloud-drift 70s ease-in-out infinite alternate',
-          }}
-        />
-        <div
-          className="absolute pointer-events-none"
-          style={{
-            top: '26%',
-            left: '8%',
-            width: '38vw',
-            maxWidth: '360px',
-            height: '48px',
-            borderRadius: '50%',
-            background:
-              'radial-gradient(ellipse, rgba(255,190,230,0.14) 0%, rgba(190,160,255,0.06) 55%, transparent 75%)',
-            filter: 'blur(16px)',
-            animation: 'cloud-drift 90s ease-in-out -20s infinite alternate-reverse',
+            willChange: 'transform',
           }}
         />
 
@@ -466,7 +431,7 @@ export function StarryBackground() {
         ))}
       </div>
 
-      {/* Floating bokeh dust (above parallax layers) */}
+      {/* Floating bokeh dust */}
       {bokeh.map(b => (
         <div
           key={`bokeh-${b.id}`}
@@ -481,7 +446,6 @@ export function StarryBackground() {
               borderRadius: '50%',
               background:
                 'radial-gradient(circle, rgba(255,215,235,0.9) 0%, rgba(255,170,220,0.35) 50%, transparent 78%)',
-              filter: 'blur(1px)',
               opacity: 0,
               animation: `dust-rise ${b.dur}s linear ${b.delay}s infinite`,
               '--dx': `${b.dx}px`,

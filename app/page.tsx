@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
-import type { CSSProperties } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CONFIG } from '@/lib/config'
 import { getDemoPhotos } from '@/lib/supabase'
@@ -44,10 +43,7 @@ export default function Home() {
   }, [])
 
   return (
-    <div
-      className="relative w-screen h-screen overflow-hidden"
-      style={{ '--tree-h': 'min(84vmin, 62vh)' } as unknown as CSSProperties}
-    >
+    <div className="app-screen">
       {/* Starry night background */}
       <StarryBackground />
 

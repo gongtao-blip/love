@@ -45,7 +45,7 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
         className="absolute left-0 right-0"
         style={{
           top: '142px',
-          bottom: 'calc(var(--tree-h, 62vh) + 1vh)',
+          bottom: 'calc(var(--tree-h, 62vh) + 1%)',
           zIndex: 5,
           perspective: '900px',
           display: 'flex',
@@ -79,6 +79,7 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
               animation: 'rotate-carousel 36s linear infinite',
               animationPlayState: hovered !== null ? 'paused' : 'running',
               '--ring': 'clamp(150px, 20vmin, 230px)',
+              willChange: 'transform',
             } as CSSProperties
           }
         >
