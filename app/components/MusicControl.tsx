@@ -9,6 +9,7 @@ interface MusicControlProps {
 
 interface SynthController {
   play: () => void
+  resume: () => void
   pause: () => void
   dispose: () => void
 }
@@ -138,13 +139,25 @@ function createSynth(seasonal = false): SynthController | null {
     step++
   }
 
+  const startTicker = () => {
+    if (!playing || timer !== null) return
+    tick()
+    timer = window.setInterval(tick, beat * 1000)
+  }
+
+  ctx.addEventListener('statechange', () => {
+    if (ctx.state === 'running' && playing) startTicker()
+  })
+
   return {
     play() {
       if (playing) return
       playing = true
       void ctx.resume()
-      tick()
-      timer = window.setInterval(tick, beat * 1000)
+      if (ctx.state === 'running') startTicker()
+    },
+    resume() {
+      if (playing && ctx.state !== 'running') void ctx.resume()
     },
     pause() {
       playing = false
@@ -163,10 +176,14 @@ function createSynth(seasonal = false): SynthController | null {
 }
 
 export function MusicControl({ musicUrl }: MusicControlProps) {
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [hasStarted, setHasStarted] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(true)
+  const isPlayingRef = useRef(true)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const synthRef = useRef<SynthController | null>(null)
+
+  useEffect(() => {
+    isPlayingRef.current = isPlaying
+  }, [isPlaying])
 
   useEffect(() => {
     if (musicUrl) {
@@ -174,8 +191,31 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
       audio.loop = true
       audio.volume = 0.35
       audioRef.current = audio
+      audio.play().catch(() => {
+        // autoplay blocked by browser; resumed on first gesture
+      })
+    } else {
+      synthRef.current = createSynth(isChristmasSeason())
+      synthRef.current?.play()
     }
+
+    // Browsers block audio autoplay before a user gesture: nudge on first touch/click
+    const nudge = () => {
+      if (!isPlayingRef.current) return
+      if (audioRef.current) {
+        if (audioRef.current.paused) audioRef.current.play().catch(() => {})
+      } else {
+        synthRef.current?.resume()
+      }
+    }
+    window.addEventListener('pointerdown', nudge, { once: true })
+    window.addEventListener('touchstart', nudge, { once: true })
+    window.addEventListener('click', nudge, { once: true })
+
     return () => {
+      window.removeEventListener('pointerdown', nudge)
+      window.removeEventListener('touchstart', nudge)
+      window.removeEventListener('click', nudge)
       if (audioRef.current) {
         audioRef.current.pause()
         audioRef.current = null
@@ -187,45 +227,28 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
     }
   }, [musicUrl])
 
-  const startMusic = useCallback(() => {
-    if (hasStarted) return
-    if (audioRef.current) {
-      audioRef.current.play().catch(() => {
-        // music file unavailable
-      })
-    } else {
-      if (!synthRef.current) synthRef.current = createSynth(isChristmasSeason())
-      synthRef.current?.play()
-    }
-    setIsPlaying(true)
-    setHasStarted(true)
-  }, [hasStarted])
-
   const toggleMusic = useCallback(() => {
+    const next = !isPlaying
     if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause()
+      if (next) {
+        audioRef.current.play().catch(() => {})
       } else {
-        audioRef.current.play().catch(() => {
-          // music file unavailable
-        })
+        audioRef.current.pause()
       }
     } else {
       if (!synthRef.current) synthRef.current = createSynth(isChristmasSeason())
-      if (isPlaying) synthRef.current?.pause()
-      else synthRef.current?.play()
+      if (next) synthRef.current?.play()
+      else synthRef.current?.pause()
     }
-    setIsPlaying(p => !p)
+    setIsPlaying(next)
   }, [isPlaying])
-
 
   return (
     <button
       type="button"
       onClick={(e) => {
         e.stopPropagation()
-        if (hasStarted) toggleMusic()
-        else startMusic()
+        toggleMusic()
       }}
       className="glass-btn fixed top-4 right-4"
       style={{ zIndex: 200 }}
