@@ -221,6 +221,16 @@ const tD = (i: number): string => {
   return `如果${COND12[c1]}，我就${PROMISE12[p1]}；如果${COND12[c2]}，我就${PROMISE12[p2]}；可哪有那么多如果，我就是${TAIL12[e]}。`
 }
 
+function decode(i: number, bases: readonly number[]): number[] {
+  const out: number[] = []
+  let n = i
+  for (const b of bases) {
+    out.push(n % b)
+    n = Math.floor(n / b)
+  }
+  return out
+}
+
 const tC = (i: number): string => {
   const [a, b, c] = decode(i, [12, 12, 10])
   return `你知道我为什么${ACT12[a]}吗？因为${REASON12[b]}，${EXTRA10[c]}。`
