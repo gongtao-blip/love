@@ -79,6 +79,89 @@ export function Fireworks() {
     let mounted = true
     const timers: number[] = []
 
+    // ---- Fireworks audio (Web Audio synthesized: whoosh / boom / crackle) ----
+    let audioCtx: AudioContext | null = null
+    let noiseBuf: AudioBuffer | null = null
+
+    const ensureAudio = (): AudioContext | null => {
+      if (!audioCtx) {
+        const AC =
+          window.AudioContext ??
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+        if (!AC) return null
+        audioCtx = new AC()
+        const len = Math.floor(audioCtx.sampleRate * 1.2)
+        noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate)
+        const data = noiseBuf.getChannelData(0)
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1
+      }
+      if (audioCtx.state === 'suspended') void audioCtx.resume()
+      return audioCtx
+    }
+
+    const playWhoosh = (ac: AudioContext) => {
+      const t = ac.currentTime
+      const osc = ac.createOscillator()
+      const g = ac.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(300, t)
+      osc.frequency.exponentialRampToValueAtTime(1200, t + 0.5)
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(0.028, t + 0.08)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55)
+      osc.connect(g)
+      g.connect(ac.destination)
+      osc.start(t)
+      osc.stop(t + 0.6)
+    }
+
+    const playBoom = (ac: AudioContext, big = false) => {
+      const t = ac.currentTime
+      const osc = ac.createOscillator()
+      const g = ac.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(big ? 150 : 130, t)
+      osc.frequency.exponentialRampToValueAtTime(big ? 34 : 44, t + 0.5)
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(big ? 0.2 : 0.14, t + 0.02)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + (big ? 0.8 : 0.6))
+      osc.connect(g)
+      g.connect(ac.destination)
+      osc.start(t)
+      osc.stop(t + 0.85)
+      if (noiseBuf) {
+        const src = ac.createBufferSource()
+        src.buffer = noiseBuf
+        const lp = ac.createBiquadFilter()
+        lp.type = 'lowpass'
+        lp.frequency.value = big ? 1200 : 1700
+        const ng = ac.createGain()
+        ng.gain.setValueAtTime(0.0001, t)
+        ng.gain.exponentialRampToValueAtTime(big ? 0.16 : 0.1, t + 0.015)
+        ng.gain.exponentialRampToValueAtTime(0.0001, t + (big ? 0.6 : 0.42))
+        src.connect(lp)
+        lp.connect(ng)
+        ng.connect(ac.destination)
+        src.start(t)
+        src.stop(t + 0.65)
+      }
+      const count = (big ? 16 : 10) + Math.floor(Math.random() * 5)
+      for (let i = 0; i < count; i++) {
+        const ct = t + 0.12 + Math.random() * (big ? 1.0 : 0.75)
+        const co = ac.createOscillator()
+        const cg = ac.createGain()
+        co.type = 'triangle'
+        co.frequency.value = 1100 + Math.random() * 1900
+        cg.gain.setValueAtTime(0.0001, ct)
+        cg.gain.exponentialRampToValueAtTime(0.026, ct + 0.005)
+        cg.gain.exponentialRampToValueAtTime(0.0001, ct + 0.06)
+        co.connect(cg)
+        cg.connect(ac.destination)
+        co.start(ct)
+        co.stop(ct + 0.08)
+      }
+    }
+
     const push = (
       x: number,
       y: number,
@@ -202,6 +285,7 @@ export function Fireworks() {
         kind,
         color,
       })
+      if (audioCtx) playWhoosh(audioCtx)
     }
 
     const loop = () => {
@@ -225,6 +309,10 @@ export function Fireworks() {
         ctx.fill()
         if (r.y <= r.ty) {
           explode(r.tx, r.ty, r.kind, r.color)
+          if (audioCtx) {
+            if (audioCtx.state === 'suspended') void audioCtx.resume()
+            playBoom(audioCtx, r.kind === 'finale')
+          }
           rockets.splice(i, 1)
         }
       }
@@ -266,6 +354,7 @@ export function Fireworks() {
     }
 
     launchRef.current = () => {
+      ensureAudio()
       const w = W
       const h = H
       spawnRocket(w * 0.24, h * 0.3, 'peony', PALETTE[0])
@@ -296,6 +385,10 @@ export function Fireworks() {
       window.removeEventListener('resize', resize)
       if (raf !== null) cancelAnimationFrame(raf)
       timers.forEach(t => clearTimeout(t))
+      if (audioCtx) {
+        void audioCtx.close()
+        audioCtx = null
+      }
       launchRef.current = null
     }
   }, [])
