@@ -794,5 +794,47 @@ body {
   }
 }
 
+/* Click/tap meteor streak */
+@keyframes meteor-fly {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-28deg) scaleX(0.4); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--mx, 90px), var(--my, -70px)) rotate(-28deg) scaleX(1); }
+}
+
+/* Long-press wish light show */
+.xmas-wish .xmas-light {
+  animation-duration: 0.55s !important;
+  filter: brightness(1.8) drop-shadow(0 0 4px rgba(255, 220, 150, 0.95));
+}
+.xmas-wish .xmas-star {
+  animation: none;
+  opacity: 1;
+  filter: drop-shadow(0 0 16px rgba(255, 232, 175, 0.95));
+}
+
+/* Buttons stay above everything & clear of safe areas */
+.glass-btn {
+  z-index: 240;
+}
+.glass-btn[aria-label='放烟花'],
+.glass-btn[aria-label='播放音乐'],
+.glass-btn[aria-label='暂停音乐'],
+.glass-btn[aria-label='打开情书'] {
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+}
+.glass-btn[aria-label='播放音乐'],
+.glass-btn[aria-label='暂停音乐'] {
+  left: auto;
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+}
+.glass-btn[aria-label='打开情书'] {
+  top: calc(1rem + 56px + env(safe-area-inset-top, 0px));
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+}
+.glass-btn[aria-label='Upload photos'] {
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+}
+
 
 

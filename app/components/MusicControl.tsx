@@ -35,7 +35,7 @@ function createSynth(seasonal = false): SynthController | null {
     [196.0, 246.94, 293.66, 392.0],
   ]
   const pattern = [0, 1, 2, 3, 2, 1, 0, 2] as const
-  const beat = seasonal ? 0.34 : 0.42
+  const beat = seasonal ? 0.22 : 0.42
   let step = 0
   let timer: number | null = null
   let playing = false
@@ -67,22 +67,66 @@ function createSynth(seasonal = false): SynthController | null {
     osc2.stop(when + dur + 0.05)
   }
 
-  // Jingle Bells melody (music-box) for Christmas season
-  const xmasMelody: readonly number[] = [
-    329.63, 329.63, 329.63, 329.63, 329.63, 329.63, 329.63, 392.0, 261.63, 293.66, 329.63,
-    349.23, 349.23, 349.23, 349.23, 349.23, 329.63, 329.63, 329.63, 329.63,
-    329.63, 293.66, 293.66, 329.63, 293.66, 392.0,
+  // "Jingle Bells" (铃儿响叮当) — cheerful music-box arrangement with sleigh bells
+  const E4 = 329.63
+  const F4 = 349.23
+  const G4 = 392.0
+  const C4 = 261.63
+  const D4 = 293.66
+  const jingle: readonly number[] = [
+    E4, E4, E4, 0, E4, E4, E4, 0,
+    E4, G4, C4, D4, E4, 0, 0, 0,
+    F4, F4, F4, F4, F4, E4, E4, 0,
+    E4, D4, D4, E4, D4, G4, 0, 0,
+    E4, E4, E4, 0, E4, E4, E4, 0,
+    E4, G4, C4, D4, E4, 0, 0, 0,
+    F4, F4, F4, F4, F4, E4, E4, 0,
+    E4, D4, D4, E4, D4, G4, G4, 0,
   ]
-  const xmasBass: readonly number[] = [130.81, 196.0, 174.61, 196.0]
+  const xmasBass: readonly number[] = [
+    130.81, 130.81, 87.31, 98.0, 130.81, 130.81, 87.31, 98.0,
+    130.81, 130.81, 87.31, 98.0, 130.81, 130.81, 98.0, 98.0,
+  ]
+
+  // sleigh bell (short bright noise tick)
+  const bellBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.18), ctx.sampleRate)
+  const bellData = bellBuf.getChannelData(0)
+  for (let i = 0; i < bellData.length; i++) {
+    bellData[i] = (Math.random() * 2 - 1) * (1 - i / bellData.length)
+  }
+  const playBell = (when: number, vol: number) => {
+    const src = ctx.createBufferSource()
+    src.buffer = bellBuf
+    const hp = ctx.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 5600
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, when)
+    g.gain.exponentialRampToValueAtTime(vol, when + 0.008)
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.11)
+    src.connect(hp)
+    hp.connect(g)
+    g.connect(master)
+    src.start(when)
+    src.stop(when + 0.15)
+  }
 
   const tick = () => {
     if (!playing) return
     const now = ctx.currentTime + 0.05
     if (seasonal) {
-      const freq = xmasMelody[step % xmasMelody.length]
-      playNote(freq, now, 1.15, 0.16)
-      if (step % 4 === 0) playNote(xmasBass[Math.floor(step / 8) % xmasBass.length], now, 2.0, 0.09)
-      if (step % 8 === 5) playNote(freq * 2, now, 0.9, 0.05)
+      const idx = step % jingle.length
+      const freq = jingle[idx]
+      if (freq > 0) {
+        playNote(freq, now, 0.95, 0.19)
+        if (idx % 8 === 4) playNote(freq * 2, now, 0.7, 0.045)
+      }
+      if (idx % 4 === 0) {
+        const bass = xmasBass[Math.floor(idx / 4) % xmasBass.length]
+        playNote(bass, now, 1.7, 0.12)
+        playNote(bass * 1.5, now, 1.3, 0.05)
+      }
+      if (idx % 2 === 0) playBell(now, idx % 4 === 0 ? 0.05 : 0.032)
       step++
       return
     }

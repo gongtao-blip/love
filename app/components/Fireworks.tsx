@@ -363,6 +363,28 @@ export function Fireworks() {
           addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 340, 100, 78, rand(50, 90), rand(0.9, 1.5), 0.018, 0.98, true)
         }
       }
+
+      // lingering glitter dust
+      const glitN = kind === 'finale' ? 30 : 20
+      for (let i = 0; i < glitN; i++) {
+        const a = Math.random() * Math.PI * 2
+        const sp = rand(0.25, 1.3) * S
+        const gh = Math.random() < 0.3 ? 48 : Math.random() < 0.5 ? 0 : hue
+        addSpark(
+          x,
+          y,
+          Math.cos(a) * sp,
+          Math.sin(a) * sp,
+          gh,
+          gh === 0 ? 20 : 100,
+          82,
+          rand(140, 215),
+          rand(0.8, 1.5),
+          0.012,
+          0.985,
+          true
+        )
+      }
     }
 
     const spawnRocket = (tx: number, ty: number, kind: BurstKind, hue: number) => {
@@ -460,6 +482,12 @@ export function Fireworks() {
         ctx.beginPath()
         ctx.arc(f.x, f.y, r, 0, Math.PI * 2)
         ctx.fill()
+        // shockwave ring
+        ctx.strokeStyle = `hsla(${f.hue},100%,80%,${(1 - p) * 0.35})`
+        ctx.lineWidth = 1.6
+        ctx.beginPath()
+        ctx.arc(f.x, f.y, f.maxR * (0.35 + 0.9 * p), 0, Math.PI * 2)
+        ctx.stroke()
       }
 
       // sparks (glow pass + bright core pass, drawn as streaks)
@@ -521,11 +549,14 @@ export function Fireworks() {
       spawnRocket(w * 0.76, h * 0.24, 'peony', 268)
       ensureLoop()
       const schedule: readonly (readonly [number, () => void])[] = [
-        [620, () => spawnRocket(w * 0.5, h * 0.3, 'ring', 44)],
-        [980, () => spawnRocket(w * 0.32, h * 0.4, 'willow', 344)],
-        [1240, () => spawnRocket(w * 0.68, h * 0.38, 'willow', 46)],
-        [1620, () => spawnRocket(w * 0.5, h * 0.44, 'heart', 332)],
-        [2080, () => spawnRocket(w * 0.5, h * 0.27, 'finale', 332)],
+        [560, () => spawnRocket(w * 0.5, h * 0.26, 'ring', 44)],
+        [900, () => spawnRocket(w * 0.32, h * 0.4, 'willow', 344)],
+        [1180, () => spawnRocket(w * 0.68, h * 0.38, 'willow', 46)],
+        [1480, () => spawnRocket(w * 0.5, h * 0.44, 'heart', 332)],
+        [1840, () => spawnRocket(w * 0.22, h * 0.22, 'peony', 268)],
+        [2080, () => spawnRocket(w * 0.78, h * 0.2, 'peony', 332)],
+        [2400, () => spawnRocket(w * 0.5, h * 0.27, 'finale', 332)],
+        [2750, () => spawnRocket(w * 0.5, h * 0.36, 'heart', 340)],
       ]
       schedule.forEach(([delay, fn]) => {
         const id = window.setTimeout(() => {
@@ -561,11 +592,11 @@ export function Fireworks() {
           greetTimers.current.forEach(t => window.clearTimeout(t))
           setGreetShow(false)
           greetTimers.current = [
-            window.setTimeout(() => setGreetShow(true), 3000),
-            window.setTimeout(() => setGreetShow(false), 9800),
+            window.setTimeout(() => setGreetShow(true), 3700),
+            window.setTimeout(() => setGreetShow(false), 10500),
           ]
         }}
-        className="glass-btn fixed bottom-6 left-6"
+        className="glass-btn fixed top-4 left-4"
         style={{ zIndex: 200 }}
         aria-label="放烟花"
       >

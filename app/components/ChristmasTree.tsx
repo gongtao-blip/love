@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 type BallColor = 'gold' | 'rose' | 'ivory' | 'red'
 
@@ -174,9 +174,40 @@ export function ChristmasTree() {
     </g>
   )
 
+  const [wish, setWish] = useState(false)
+  const pressTimer = useRef<number | null>(null)
+  const wishTimer = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (pressTimer.current !== null) window.clearTimeout(pressTimer.current)
+      if (wishTimer.current !== null) window.clearTimeout(wishTimer.current)
+    }
+  }, [])
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    const px = e.clientX
+    const py = e.clientY
+    if (pressTimer.current !== null) window.clearTimeout(pressTimer.current)
+    pressTimer.current = window.setTimeout(() => {
+      pressTimer.current = null
+      setWish(true)
+      window.dispatchEvent(new CustomEvent('tree-burst', { detail: { x: px, y: py } }))
+      window.dispatchEvent(new CustomEvent('love-toast', { detail: { text: '✨ 愿望已被圣诞老人收到' } }))
+      if (wishTimer.current !== null) window.clearTimeout(wishTimer.current)
+      wishTimer.current = window.setTimeout(() => setWish(false), 3800)
+    }, 520)
+  }
+  const cancelPress = () => {
+    if (pressTimer.current !== null) {
+      window.clearTimeout(pressTimer.current)
+      pressTimer.current = null
+    }
+  }
+
   return (
     <div
-      className="absolute left-1/2 -translate-x-1/2 cursor-pointer"
+      className={`absolute left-1/2 -translate-x-1/2 cursor-pointer ${wish ? 'xmas-wish' : ''}`}
       style={{
         bottom: 'calc(var(--bottom-h, 100px) + 6px)',
         width: 'var(--tree-h, min(88vmin, 48vh))',
@@ -184,6 +215,10 @@ export function ChristmasTree() {
         zIndex: 10,
       }}
       onClick={burst}
+      onPointerDown={handlePointerDown}
+      onPointerUp={cancelPress}
+      onPointerLeave={cancelPress}
+      onPointerCancel={cancelPress}
     >
       <motion.div
         className="w-full h-full"

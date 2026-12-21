@@ -24,9 +24,19 @@ interface Ripple {
 
 const HEART_COLORS = ['#F0B6C5', '#E7A3B4', '#F2D9A6', '#E8C98A'] as const
 
+interface Meteor {
+  id: number
+  x: number
+  y: number
+  mx: number
+  my: number
+}
+
 export function HeartParticles() {
   const [hearts, setHearts] = useState<HeartItem[]>([])
   const [ripples, setRipples] = useState<Ripple[]>([])
+  const [meteors, setMeteors] = useState<Meteor[]>([])
+  const lastTapRef = useRef(0)
   const counter = useRef(0)
 
   const scheduleCleanup = useCallback((ids: readonly number[], delay: number) => {
@@ -62,6 +72,19 @@ export function HeartParticles() {
       setTimeout(() => {
         setRipples(prev => prev.filter(r => r.id !== ripple.id))
       }, 700)
+
+      counter.current += 1
+      const meteor: Meteor = {
+        id: counter.current,
+        x: clientX,
+        y: clientY,
+        mx: 80 + Math.random() * 70,
+        my: -(50 + Math.random() * 60),
+      }
+      setMeteors(prev => [...prev, meteor])
+      setTimeout(() => {
+        setMeteors(prev => prev.filter(m => m.id !== meteor.id))
+      }, 900)
     },
     [scheduleCleanup]
   )
@@ -92,7 +115,10 @@ export function HeartParticles() {
     }
     const handleTouch = (e: TouchEvent) => {
       if (e.touches.length > 0) {
+        const now = Date.now()
         spawnBurst(e.touches[0].clientX, e.touches[0].clientY)
+        if (now - lastTapRef.current < 320) spawnRain()
+        lastTapRef.current = now
       }
     }
     const handleDouble = () => {
@@ -128,6 +154,27 @@ export function HeartParticles() {
             boxShadow: '0 0 12px rgba(255,120,190,0.5)',
             animation: 'click-ripple 0.65s ease-out forwards',
           }}
+        />
+      ))}
+      {meteors.map(m => (
+        <div
+          key={`meteor-${m.id}`}
+          style={
+            {
+              position: 'absolute',
+              left: m.x,
+              top: m.y,
+              width: '54px',
+              height: '1.8px',
+              borderRadius: '999px',
+              background:
+                'linear-gradient(90deg, rgba(255,247,225,0.95), rgba(232,201,138,0.55) 45%, transparent)',
+              transformOrigin: 'left center',
+              animation: 'meteor-fly 0.75s ease-out forwards',
+              '--mx': `${m.mx}px`,
+              '--my': `${m.my}px`,
+            } as CSSProperties
+          }
         />
       ))}
       {hearts.map(heart => {
