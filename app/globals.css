@@ -875,5 +875,84 @@ body {
   border-radius: 18px;
 }
 
+/* Meteor shower button (below fireworks button on the left) */
+.glass-btn[aria-label='下流星雨'] {
+  top: calc(1rem + 56px + env(safe-area-inset-top, 0px));
+  left: calc(1rem + env(safe-area-inset-left, 0px));
+}
+
+/* Meteor shower greeting \u6211\u7231\u4f60 */
+.meteor-greeting {
+  position: relative;
+  text-align: center;
+  animation: meteor-text-in 1.1s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.meteor-greeting::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 130vw;
+  height: 66vw;
+  max-height: 54vh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(255, 235, 210, 0.3) 0%, rgba(255, 170, 200, 0.14) 42%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.meteor-greeting-main {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(3rem, 15vw, 5.6rem);
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  background: linear-gradient(180deg, #FFFDF6 0%, #FFE9BE 45%, #FFB3C7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.meteor-greeting-sub {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.8rem;
+  font-size: clamp(0.72rem, 3.4vw, 0.9rem);
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+  color: rgba(255, 233, 190, 0.92);
+}
+
+@keyframes meteor-text-in {
+  0% { opacity: 0; transform: scale(0.6) translateY(18px); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Cheap glow for the fireworks greeting (no filter re-raster while animating) */
+.xmas-greeting { position: relative; }
+.xmas-greeting::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 130vw;
+  height: 64vw;
+  max-height: 52vh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(255, 214, 150, 0.3) 0%, rgba(255, 150, 180, 0.14) 40%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+.xmas-greeting-main {
+  position: relative;
+  z-index: 1;
+  filter: none;
+  text-shadow: none;
+}
+.xmas-greeting-sub { position: relative; z-index: 1; }
+
 
 

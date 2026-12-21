@@ -18,6 +18,7 @@ import { PhotoUpload } from './components/PhotoUpload'
 import { LoveLetter } from './components/LoveLetter'
 import { Milestone } from './components/Milestone'
 import { Fireworks } from './components/Fireworks'
+import { MeteorShower } from './components/MeteorShower'
 import { PetalBurst } from './components/PetalBurst'
 import { ChristmasTree } from './components/ChristmasTree'
 import { Snowfall } from './components/Snowfall'
@@ -185,6 +186,9 @@ export default function Home() {
 
       {/* Fireworks */}
       <Fireworks />
+
+      {/* Meteor Shower */}
+      <MeteorShower />
 
       {/* Gift / star blessing toast */}
       <LoveToast />

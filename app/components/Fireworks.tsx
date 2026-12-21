@@ -87,6 +87,7 @@ export function Fireworks() {
     const rockets: Rocket[] = []
     let raf: number | null = null
     let mounted = true
+    let frame = 0
     const timers: number[] = []
 
     // ---- Fireworks audio (Web Audio synthesized: whoosh / boom / crackle) ----
@@ -188,6 +189,7 @@ export function Fireworks() {
       drag: number,
       twinkle = false
     ) => {
+      if (sparks.length >= 800) return
       sparks.push({
         x,
         y,
@@ -219,7 +221,7 @@ export function Fireworks() {
       })
 
       if (kind === 'peony' || kind === 'finale') {
-        const n = kind === 'finale' ? 170 : 112
+        const n = kind === 'finale' ? 140 : 100
         for (let i = 0; i < n; i++) {
           const a = (Math.PI * 2 * i) / n + rand(-0.035, 0.035)
           const sp = rand(0.72, 1.05) * (kind === 'finale' ? 5.8 : 5.4) * S
@@ -259,8 +261,8 @@ export function Fireworks() {
           )
         }
         if (kind === 'finale') {
-          for (let i = 0; i < 84; i++) {
-            const a = (Math.PI * 2 * i) / 84
+          for (let i = 0; i < 64; i++) {
+            const a = (Math.PI * 2 * i) / 64
             addSpark(
               x,
               y,
@@ -276,7 +278,7 @@ export function Fireworks() {
               true
             )
           }
-          for (let i = 0; i < 20; i++) {
+          for (let i = 0; i < 12; i++) {
             const a = Math.random() * Math.PI * 2
             const sp = rand(1.0, 2.6) * S
             addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 44, 95, 72, rand(80, 120), 1.2, 0.05, 0.985, true)
@@ -365,7 +367,7 @@ export function Fireworks() {
       }
 
       // lingering glitter dust
-      const glitN = kind === 'finale' ? 30 : 20
+      const glitN = kind === 'finale' ? 18 : 12
       for (let i = 0; i < glitN; i++) {
         const a = Math.random() * Math.PI * 2
         const sp = rand(0.25, 1.3) * S
@@ -378,7 +380,7 @@ export function Fireworks() {
           gh,
           gh === 0 ? 20 : 100,
           82,
-          rand(140, 215),
+          rand(90, 150),
           rand(0.8, 1.5),
           0.012,
           0.985,
@@ -408,6 +410,7 @@ export function Fireworks() {
 
     const loop = () => {
       if (!mounted) return
+      frame += 1
       // soft trail fade on the transparent overlay canvas
       ctx.globalCompositeOperation = 'destination-out'
       ctx.fillStyle = 'rgba(0,0,0,0.17)'
@@ -510,12 +513,14 @@ export function Fireworks() {
         if (s.twinkle) alpha *= 0.55 + 0.45 * Math.abs(Math.sin(s.life * 0.55 + i))
         if (alpha <= 0.01) continue
 
-        ctx.strokeStyle = `hsla(${s.hue},${s.sat}%,${Math.min(90, s.light + 12)}%,${alpha * 0.22})`
-        ctx.lineWidth = s.size * 3.2
-        ctx.beginPath()
-        ctx.moveTo(s.px, s.py)
-        ctx.lineTo(s.x, s.y)
-        ctx.stroke()
+        if (s.size >= 1.25 && (sparks.length < 240 || (frame & 1) === 0)) {
+          ctx.strokeStyle = `hsla(${s.hue},${s.sat}%,${Math.min(90, s.light + 12)}%,${alpha * 0.22})`
+          ctx.lineWidth = s.size * 3.2
+          ctx.beginPath()
+          ctx.moveTo(s.px, s.py)
+          ctx.lineTo(s.x, s.y)
+          ctx.stroke()
+        }
 
         const lightCore = Math.min(96, s.light + 18 + remain * 12)
         ctx.strokeStyle = `hsla(${s.hue},${s.sat}%,${lightCore}%,${alpha})`
