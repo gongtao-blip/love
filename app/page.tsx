@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CONFIG } from '@/lib/config'
 import { getDemoPhotos } from '@/lib/supabase'
-import { getDailyQuote } from '@/lib/quotes'
+import { getDailyQuote, QUOTES } from '@/lib/quotes'
 import { StarryBackground } from './components/StarryBackground'
 import { CherryBlossomTree } from './components/CherryBlossomTree'
 import { PhotoCarousel } from './components/PhotoCarousel'
@@ -19,6 +19,7 @@ import { PhotoUpload } from './components/PhotoUpload'
 import { LoveLetter } from './components/LoveLetter'
 import { Milestone } from './components/Milestone'
 import { Fireworks } from './components/Fireworks'
+import { PetalBurst } from './components/PetalBurst'
 
 export default function Home() {
   const [photos, setPhotos] = useState<readonly string[]>([...getDemoPhotos()])
@@ -33,6 +34,13 @@ export default function Home() {
 
   const handlePhotosAdded = useCallback((newPhotos: string[]) => {
     setPhotos(prev => [...prev, ...newPhotos])
+  }, [])
+
+  const handleNextQuote = useCallback(() => {
+    setQuote(prev => {
+      const others = QUOTES.filter(q => q !== prev)
+      return others[Math.floor(Math.random() * others.length)]
+    })
   }, [])
 
   return (
@@ -95,7 +103,7 @@ export default function Home() {
             className="absolute left-1/2 -translate-x-1/2"
             style={{ bottom: '2%', zIndex: 30 }}
           >
-            <NamesDisplay partner1={CONFIG.partner1} partner2={CONFIG.partner2} message={CONFIG.sweetMessage} quote={quote} />
+            <NamesDisplay partner1={CONFIG.partner1} partner2={CONFIG.partner2} message={CONFIG.sweetMessage} quote={quote} onQuoteClick={handleNextQuote} />
             <Milestone anniversaries={CONFIG.anniversaries} startDate={CONFIG.startDate} />
           </motion.div>
         )}
@@ -131,6 +139,7 @@ export default function Home() {
 
       {/* Heart Particles */}
       {loaded && <HeartParticles />}
+      {loaded && <PetalBurst />}
 
       {/* Music Control */}
       <MusicControl musicUrl={CONFIG.musicUrl} />

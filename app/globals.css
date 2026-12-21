@@ -244,8 +244,13 @@ body {
 /* Star glint cross sparkles */
 .star-glint {
   position: absolute;
-  width: 0;
-  height: 0;
+  width: 2px;
+  height: 2px;
+  margin-left: -1px;
+  margin-top: -1px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.75);
   pointer-events: none;
   animation: star-twinkle 2.2s ease-in-out infinite;
 }
@@ -255,20 +260,22 @@ body {
   content: '';
   position: absolute;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  left: 50%;
+  top: 50%;
 }
 
 .star-glint::before {
-  width: 18px;
+  width: 22px;
   height: 1px;
-  left: -9px;
-  top: 0;
+  margin-left: -11px;
+  margin-top: -0.5px;
 }
 
 .star-glint::after {
   width: 1px;
-  height: 18px;
-  left: 0;
-  top: -9px;
+  height: 22px;
+  margin-left: -0.5px;
+  margin-top: -11px;
   background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.95), transparent);
 }
 
@@ -324,4 +331,62 @@ body {
   box-shadow: 0 0 10px rgba(255, 105, 180, 0.6);
   transition: width 0.6s ease;
 }
+
+/* Aurora & ambient motion */
+@keyframes aurora-drift {
+  0% { transform: translate3d(-2vw, 0, 0) scale(1) rotate(0deg); }
+  50% { transform: translate3d(4vw, -3vh, 0) scale(1.12) rotate(7deg); }
+  100% { transform: translate3d(-3vw, 3vh, 0) scale(0.96) rotate(-6deg); }
+}
+
+@keyframes cloud-drift {
+  0% { transform: translateX(-14vw); }
+  100% { transform: translateX(12vw); }
+}
+
+@keyframes dust-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.75; }
+  86% { opacity: 0.55; }
+  100% { transform: translate3d(var(--dx, 20px), -112vh, 0); opacity: 0; }
+}
+
+/* Heart particles */
+@keyframes heart-rise {
+  0% { transform: translate(-50%, -50%) translate(0, 0) scale(0.35) rotate(0deg); opacity: 0; }
+  14% { opacity: 1; transform: translate(-50%, -50%) translate(calc(var(--hx, 0px) * 0.15), -16px) scale(1.08) rotate(calc(var(--hr, 0deg) * 0.25)); }
+  55% { opacity: 0.95; transform: translate(-50%, -50%) translate(calc(var(--hx, 0px) * 0.6), -66px) scale(1) rotate(calc(var(--hr, 0deg) * 0.65)); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--hx, 0px), -140px) scale(0.55) rotate(var(--hr, 0deg)); }
+}
+
+@keyframes heart-rain {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.95; }
+  100% { transform: translate3d(var(--hx, 0px), 116vh, 0) rotate(var(--hr, 120deg)); opacity: 0.25; }
+}
+
+@keyframes click-ripple {
+  0% { transform: scale(0.3); opacity: 0.85; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+/* Petal burst on tree click */
+@keyframes petal-burst {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(var(--rot, 360deg)) scale(0.55); opacity: 0; }
+}
+
+/* Clickable daily quote */
+.daily-quote-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  margin: 0.2rem auto 0;
+  font: inherit;
+  animation: fade-in 0.5s ease both;
+}
+
 

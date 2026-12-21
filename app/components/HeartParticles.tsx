@@ -1,86 +1,184 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 
-interface HeartParticle {
+interface HeartItem {
   id: number
   x: number
   y: number
   size: number
   color: string
-  driftX: number
+  drift: number
+  rotate: number
   duration: number
+  kind: 'burst' | 'rain'
+  rainDelay: number
 }
 
-export function HeartParticles() {
-  const [hearts, setHearts] = useState<HeartParticle[]>([])
-  let counter = 0
+interface Ripple {
+  id: number
+  x: number
+  y: number
+}
 
-  const spawnHearts = useCallback((clientX: number, clientY: number) => {
-    const count = 5 + Math.floor(Math.random() * 4)
-    const newHearts: HeartParticle[] = Array.from({ length: count }, () => {
-      counter++
+const HEART_COLORS = ['#FF8BB0', '#FF69B4', '#FF4D8D', '#FFE0A3'] as const
+
+export function HeartParticles() {
+  const [hearts, setHearts] = useState<HeartItem[]>([])
+  const [ripples, setRipples] = useState<Ripple[]>([])
+  const counter = useRef(0)
+
+  const scheduleCleanup = useCallback((ids: readonly number[], delay: number) => {
+    const idSet = new Set(ids)
+    setTimeout(() => {
+      setHearts(prev => prev.filter(h => !idSet.has(h.id)))
+    }, delay)
+  }, [])
+
+  const spawnBurst = useCallback(
+    (clientX: number, clientY: number) => {
+      const items: HeartItem[] = Array.from({ length: 6 }, () => {
+        counter.current += 1
+        return {
+          id: counter.current,
+          x: clientX + (Math.random() - 0.5) * 26,
+          y: clientY + (Math.random() - 0.5) * 22,
+          size: 12 + Math.random() * 18,
+          color: HEART_COLORS[counter.current % HEART_COLORS.length],
+          drift: (Math.random() - 0.5) * 70,
+          rotate: (Math.random() - 0.5) * 50,
+          duration: 1.1 + Math.random() * 0.8,
+          kind: 'burst',
+          rainDelay: 0,
+        }
+      })
+      setHearts(prev => [...prev, ...items])
+      scheduleCleanup(items.map(i => i.id), 2300)
+
+      counter.current += 1
+      const ripple: Ripple = { id: counter.current, x: clientX, y: clientY }
+      setRipples(prev => [...prev, ripple])
+      setTimeout(() => {
+        setRipples(prev => prev.filter(r => r.id !== ripple.id))
+      }, 700)
+    },
+    [scheduleCleanup]
+  )
+
+  const spawnRain = useCallback(() => {
+    const items: HeartItem[] = Array.from({ length: 18 }, () => {
+      counter.current += 1
       return {
-        id: counter,
-        x: clientX + (Math.random() - 0.5) * 30,
-        y: clientY + (Math.random() - 0.5) * 30,
-        size: 16 + Math.random() * 16,
-        color: Math.random() > 0.5 ? '#FF69B4' : '#FF1493',
-        driftX: (Math.random() - 0.5) * 60,
-        duration: 1.2 + Math.random() * 0.6,
+        id: counter.current,
+        x: 0,
+        y: 0,
+        size: 14 + Math.random() * 20,
+        color: HEART_COLORS[counter.current % HEART_COLORS.length],
+        drift: (Math.random() - 0.5) * 140,
+        rotate: (Math.random() - 0.5) * 120,
+        duration: 4.8 + Math.random() * 2.6,
+        kind: 'rain',
+        rainDelay: Math.random() * 1.2,
       }
     })
-
-    setHearts(prev => [...prev, ...newHearts])
-
-    setTimeout(() => {
-      setHearts(prev => prev.filter(h => !newHearts.find(nh => nh.id === h.id)))
-    }, 2000)
-  }, [])
+    setHearts(prev => [...prev, ...items])
+    scheduleCleanup(items.map(i => i.id), 9200)
+  }, [scheduleCleanup])
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      spawnHearts(e.clientX, e.clientY)
+      spawnBurst(e.clientX, e.clientY)
     }
-
     const handleTouch = (e: TouchEvent) => {
       if (e.touches.length > 0) {
-        spawnHearts(e.touches[0].clientX, e.touches[0].clientY)
+        spawnBurst(e.touches[0].clientX, e.touches[0].clientY)
       }
+    }
+    const handleDouble = () => {
+      spawnRain()
     }
 
     window.addEventListener('click', handleClick)
-    window.addEventListener('touchstart', handleTouch)
+    window.addEventListener('touchstart', handleTouch, { passive: true })
+    window.addEventListener('dblclick', handleDouble)
 
     return () => {
       window.removeEventListener('click', handleClick)
       window.removeEventListener('touchstart', handleTouch)
+      window.removeEventListener('dblclick', handleDouble)
     }
-  }, [spawnHearts])
+  }, [spawnBurst, spawnRain])
 
   return (
-    <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 100 }}>
-      {hearts.map(heart => (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 100 }}>
+      {ripples.map(r => (
         <div
-          key={heart.id}
-          className="absolute"
+          key={`ripple-${r.id}`}
           style={{
-            left: `${heart.x}px`,
-            top: `${heart.y}px`,
-            width: `${heart.size}px`,
-            height: `${heart.size}px`,
-            animation: `heart-float ${heart.duration}s ease-out forwards`,
-            ['--drift-x' as string]: `${heart.driftX}px`,
+            position: 'absolute',
+            left: r.x,
+            top: r.y,
+            width: 14,
+            height: 14,
+            marginLeft: -7,
+            marginTop: -7,
+            borderRadius: '50%',
+            border: '1.5px solid rgba(255,170,215,0.85)',
+            boxShadow: '0 0 12px rgba(255,120,190,0.5)',
+            animation: 'click-ripple 0.65s ease-out forwards',
           }}
-        >
-          <svg viewBox="0 0 24 24" width="100%" height="100%">
-            <path
-              d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-              fill={heart.color}
-            />
-          </svg>
-        </div>
+        />
       ))}
+      {hearts.map(heart => {
+        const gid = `hg-${heart.id}`
+        const style: CSSProperties =
+          heart.kind === 'burst'
+            ? ({
+                position: 'absolute',
+                left: heart.x,
+                top: heart.y,
+                width: heart.size,
+                height: heart.size,
+                transform: 'translate(-50%, -50%)',
+                animation: `heart-rise ${heart.duration}s cubic-bezier(0.22, 0.85, 0.3, 1) forwards`,
+                '--hx': `${heart.drift}px`,
+                '--hr': `${heart.rotate}deg`,
+              } as CSSProperties)
+            : ({
+                position: 'absolute',
+                left: `${(heart.id * 37) % 100}%`,
+                top: '-8vh',
+                width: heart.size,
+                height: heart.size,
+                animation: `heart-rain ${heart.duration}s linear ${heart.rainDelay}s forwards`,
+                '--hx': `${heart.drift}px`,
+                '--hr': `${heart.rotate}deg`,
+              } as CSSProperties)
+        return (
+          <div
+            key={heart.id}
+            style={{
+              ...style,
+              filter: `drop-shadow(0 0 6px ${heart.color})`,
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="100%" height="100%">
+              <defs>
+                <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#FFE6F0" />
+                  <stop offset="55%" stopColor={heart.color} />
+                  <stop offset="100%" stopColor="#FF2E7E" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                fill={`url(#${gid})`}
+              />
+            </svg>
+          </div>
+        )
+      })}
     </div>
   )
 }

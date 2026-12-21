@@ -2,23 +2,53 @@
 
 import { useEffect, useRef } from 'react'
 
-interface FireworkParticle {
+type RGB = readonly [number, number, number]
+type BurstKind = 'peony' | 'willow' | 'ring' | 'heart' | 'finale'
+
+interface Particle {
   x: number
   y: number
   vx: number
   vy: number
   life: number
   maxLife: number
-  color: string
+  color: RGB
   size: number
+  gravity: number
+  drag: number
+  twinkle: boolean
 }
 
-const COLORS = ['#FF69B4', '#FFD1DC', '#FFE9A8', '#C9A0FF', '#FFFFFF', '#FF1493', '#FFD700'] as const
+interface Rocket {
+  x: number
+  y: number
+  tx: number
+  ty: number
+  vx: number
+  vy: number
+  kind: BurstKind
+  color: RGB
+}
+
+const PALETTE: readonly RGB[] = [
+  [255, 105, 180],
+  [255, 158, 196],
+  [255, 233, 168],
+  [255, 215, 100],
+  [201, 160, 255],
+  [255, 255, 255],
+]
+
+function rand(a: number, b: number): number {
+  return a + Math.random() * (b - a)
+}
+
+function pick(arr: readonly RGB[]): RGB {
+  return arr[(Math.random() * arr.length) | 0]
+}
 
 export function Fireworks() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const particlesRef = useRef<FireworkParticle[]>([])
-  const rafRef = useRef<number | null>(null)
   const launchRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
@@ -27,96 +57,252 @@ export function Fireworks() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    let W = window.innerWidth
+    let H = window.innerHeight
+
     const resize = () => {
+      W = window.innerWidth
+      H = window.innerHeight
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = window.innerWidth * dpr
-      canvas.height = window.innerHeight * dpr
-      canvas.style.width = `${window.innerWidth}px`
-      canvas.style.height = `${window.innerHeight}px`
+      canvas.width = W * dpr
+      canvas.height = H * dpr
+      canvas.style.width = `${W}px`
+      canvas.style.height = `${H}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     resize()
     window.addEventListener('resize', resize)
 
-    const tick = () => {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
-      const ps = particlesRef.current
-      for (let i = ps.length - 1; i >= 0; i--) {
-        const p = ps[i]
+    const particles: Particle[] = []
+    const rockets: Rocket[] = []
+    let raf: number | null = null
+    let mounted = true
+    const timers: number[] = []
+
+    const push = (
+      x: number,
+      y: number,
+      vx: number,
+      vy: number,
+      color: RGB,
+      maxLife: number,
+      size: number,
+      gravity: number,
+      drag: number,
+      twinkle = false
+    ) => {
+      particles.push({
+        x,
+        y,
+        vx,
+        vy,
+        life: 0,
+        maxLife,
+        color,
+        size,
+        gravity,
+        drag,
+        twinkle,
+      })
+    }
+
+    const explode = (x: number, y: number, kind: BurstKind, color: RGB) => {
+      // flash core
+      push(x, y, 0, 0, [255, 255, 255], 12, 26, 0, 1, false)
+      push(x, y, 0, 0, color, 16, 44, 0, 1, false)
+
+      if (kind === 'peony' || kind === 'finale') {
+        const n = kind === 'finale' ? 150 : 112
+        for (let i = 0; i < n; i++) {
+          const a = (Math.PI * 2 * i) / n + rand(-0.04, 0.04)
+          const sp = rand(2.4, 4.6)
+          const c = Math.random() < 0.22 ? pick(PALETTE) : color
+          push(
+            x,
+            y,
+            Math.cos(a) * sp,
+            Math.sin(a) * sp,
+            c,
+            rand(46, 74),
+            rand(1.1, 2.2),
+            0.035,
+            0.965,
+            Math.random() < 0.35
+          )
+        }
+        for (let i = 0; i < 26; i++) {
+          const a = Math.random() * Math.PI * 2
+          const sp = rand(0.4, 1.6)
+          push(x, y, Math.cos(a) * sp, Math.sin(a) * sp, [255, 255, 255], rand(50, 90), rand(0.8, 1.4), 0.02, 0.98, true)
+        }
+        if (kind === 'finale') {
+          for (let i = 0; i < 72; i++) {
+            const a = (Math.PI * 2 * i) / 72
+            push(x, y, Math.cos(a) * 3.6, Math.sin(a) * 3.6 * 0.66, pick(PALETTE), rand(50, 70), 1.6, 0.03, 0.96, false)
+          }
+        }
+      } else if (kind === 'willow') {
+        for (let i = 0; i < 92; i++) {
+          const a = (Math.PI * 2 * i) / 92 + rand(-0.05, 0.05)
+          const sp = rand(1.4, 3.0)
+          const c: RGB = Math.random() < 0.4 ? [255, 215, 120] : color
+          push(
+            x,
+            y,
+            Math.cos(a) * sp,
+            Math.sin(a) * sp - 0.4,
+            c,
+            rand(88, 132),
+            rand(1.0, 1.9),
+            0.05,
+            0.982,
+            Math.random() < 0.3
+          )
+        }
+      } else if (kind === 'ring') {
+        for (let i = 0; i < 76; i++) {
+          const a = (Math.PI * 2 * i) / 76
+          const sp = 3.8 + rand(-0.18, 0.18)
+          push(x, y, Math.cos(a) * sp, Math.sin(a) * sp * 0.68, i % 6 === 0 ? [255, 255, 255] : color, rand(50, 66), rand(1.3, 2.1), 0.03, 0.955, true)
+        }
+        for (let i = 0; i < 22; i++) {
+          const a = Math.random() * Math.PI * 2
+          const sp = rand(0.3, 1.2)
+          push(x, y, Math.cos(a) * sp, Math.sin(a) * sp, [255, 255, 255], rand(40, 80), 1.0, 0.015, 0.98, true)
+        }
+      } else {
+        // heart shape firework
+        for (let i = 0; i < 96; i++) {
+          const t = (Math.PI * 2 * i) / 96
+          const hx = 16 * Math.pow(Math.sin(t), 3)
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
+          const k = 0.235 * rand(0.94, 1.06)
+          const c: RGB = i % 9 === 0 ? [255, 255, 255] : i % 7 === 0 ? [255, 215, 100] : color
+          push(x, y, hx * k, hy * k, c, rand(62, 88), rand(1.4, 2.3), 0.025, 0.958, Math.random() < 0.4)
+        }
+        for (let i = 0; i < 30; i++) {
+          const a = Math.random() * Math.PI * 2
+          const sp = rand(0.3, 1.5)
+          push(x, y, Math.cos(a) * sp, Math.sin(a) * sp, pick(PALETTE), rand(50, 90), rand(0.9, 1.5), 0.02, 0.98, true)
+        }
+      }
+    }
+
+    const spawnRocket = (tx: number, ty: number, kind: BurstKind, color: RGB) => {
+      const sx = tx + rand(-W * 0.15, W * 0.15)
+      const sy = H + 8
+      const frames = rand(40, 52)
+      rockets.push({
+        x: sx,
+        y: sy,
+        tx,
+        ty,
+        vx: (tx - sx) / frames,
+        vy: (ty - sy) / frames,
+        kind,
+        color,
+      })
+    }
+
+    const loop = () => {
+      if (!mounted) return
+      // fade previous frame (keeps trails soft on transparent canvas)
+      ctx.globalCompositeOperation = 'destination-out'
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'
+      ctx.fillRect(0, 0, W, H)
+      ctx.globalCompositeOperation = 'lighter'
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i]
+        r.x += r.vx
+        r.y += r.vy
+        // trail sparks
+        push(r.x, r.y, rand(-0.4, 0.4), rand(0.1, 0.9), [255, 224, 180], rand(12, 20), rand(0.9, 1.6), 0.01, 0.94)
+        // bright rocket head
+        ctx.fillStyle = 'rgba(255,246,226,0.95)'
+        ctx.beginPath()
+        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2)
+        ctx.fill()
+        if (r.y <= r.ty) {
+          explode(r.tx, r.ty, r.kind, r.color)
+          rockets.splice(i, 1)
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]
         p.x += p.vx
         p.y += p.vy
-        p.vy += 0.035
-        p.vx *= 0.985
-        p.vy *= 0.985
+        p.vy += p.gravity
+        p.vx *= p.drag
+        p.vy *= p.drag
         p.life += 1
-        const alpha = Math.max(0, 1 - p.life / p.maxLife)
-        if (alpha <= 0) {
-          ps.splice(i, 1)
+        const remain = 1 - p.life / p.maxLife
+        if (remain <= 0) {
+          particles.splice(i, 1)
           continue
         }
-        ctx.globalAlpha = alpha
-        ctx.fillStyle = p.color
+        let alpha = remain * remain
+        if (p.twinkle) alpha *= 0.65 + 0.35 * Math.sin(p.life * 0.7 + i)
+        ctx.fillStyle = `rgba(${p.color[0]},${p.color[1]},${p.color[2]},${Math.max(0, alpha)})`
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
         ctx.fill()
       }
-      ctx.globalAlpha = 1
-      if (ps.length > 0) {
-        rafRef.current = requestAnimationFrame(tick)
+
+      if (rockets.length > 0 || particles.length > 0) {
+        raf = requestAnimationFrame(loop)
       } else {
-        rafRef.current = null
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+        raf = null
+        ctx.globalCompositeOperation = 'source-over'
+        ctx.clearRect(0, 0, W, H)
       }
     }
 
-    const burst = (cx: number, cy: number) => {
-      const count = 70
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.25
-        const speed = 1.6 + Math.random() * 3.4
-        particlesRef.current.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 0,
-          maxLife: 46 + Math.random() * 26,
-          color: COLORS[(Math.random() * COLORS.length) | 0],
-          size: 1.2 + Math.random() * 1.8,
-        })
+    const ensureLoop = () => {
+      if (raf === null) {
+        raf = requestAnimationFrame(loop)
       }
-      if (rafRef.current === null) rafRef.current = requestAnimationFrame(tick)
     }
 
     launchRef.current = () => {
-      const w = window.innerWidth
-      const h = window.innerHeight
-      const pts: readonly (readonly [number, number])[] = [
-        [w * 0.25, h * 0.28],
-        [w * 0.72, h * 0.22],
-        [w * 0.5, h * 0.34],
-        [w * 0.38, h * 0.18],
-        [w * 0.62, h * 0.3],
+      const w = W
+      const h = H
+      spawnRocket(w * 0.24, h * 0.3, 'peony', PALETTE[0])
+      spawnRocket(w * 0.76, h * 0.24, 'peony', PALETTE[2])
+      ensureLoop()
+      const schedule: readonly (readonly [number, () => void])[] = [
+        [340, () => spawnRocket(w * 0.5, h * 0.3, 'ring', PALETTE[4])],
+        [700, () => spawnRocket(w * 0.33, h * 0.4, 'willow', PALETTE[1])],
+        [1000, () => spawnRocket(w * 0.67, h * 0.38, 'willow', PALETTE[3])],
+        [1380, () => spawnRocket(w * 0.5, h * 0.44, 'heart', PALETTE[0])],
+        [1780, () => spawnRocket(w * 0.5, h * 0.27, 'finale', PALETTE[0])],
       ]
-      pts.forEach((p, idx) => {
-        setTimeout(() => burst(p[0], p[1]), idx * 350)
+      schedule.forEach(([delay, fn], idx) => {
+        const id = window.setTimeout(() => {
+          if (!mounted) return
+          fn()
+          ensureLoop()
+          if (idx === schedule.length - 1) {
+            // nothing else
+          }
+        }, delay)
+        timers.push(id)
       })
     }
 
     return () => {
+      mounted = false
       window.removeEventListener('resize', resize)
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+      if (raf !== null) cancelAnimationFrame(raf)
+      timers.forEach(t => clearTimeout(t))
       launchRef.current = null
     }
   }, [])
 
   return (
     <>
-      <canvas
-        ref={canvasRef}
-        className="fixed inset-0 pointer-events-none"
-        style={{ zIndex: 150 }}
-      />
+      <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none" style={{ zIndex: 150 }} />
       <button
         type="button"
         onClick={e => {

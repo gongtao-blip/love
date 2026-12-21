@@ -5,9 +5,10 @@ interface NamesDisplayProps {
   partner2: string
   message?: string
   quote?: string
+  onQuoteClick?: () => void
 }
 
-export function NamesDisplay({ partner1, partner2, message, quote }: NamesDisplayProps) {
+export function NamesDisplay({ partner1, partner2, message, quote, onQuoteClick }: NamesDisplayProps) {
   return (
     <div className="text-center" style={{ zIndex: 30 }}>
       <div className="flex items-baseline justify-center gap-3">
@@ -16,7 +17,23 @@ export function NamesDisplay({ partner1, partner2, message, quote }: NamesDispla
         <span className="font-hand name-text">{partner2}</span>
       </div>
       {message && <p className="font-hand sweet-message">{message}</p>}
-      {quote && <p className="daily-quote">{quote}</p>}
+      {quote &&
+        (onQuoteClick ? (
+          <button
+            key={quote}
+            type="button"
+            className="daily-quote daily-quote-btn"
+            onClick={e => {
+              e.stopPropagation()
+              onQuoteClick()
+            }}
+            title="点一下换一句情话"
+          >
+            {quote}
+          </button>
+        ) : (
+          <p className="daily-quote">{quote}</p>
+        ))}
     </div>
   )
 }
