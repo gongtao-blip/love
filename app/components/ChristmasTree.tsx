@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { nextQuoteFromCursor } from '@/lib/quotes'
 
 type BallColor = 'gold' | 'rose' | 'ivory' | 'red'
 
@@ -149,6 +150,12 @@ export function ChristmasTree() {
     burst(e)
     const text = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)]
     window.dispatchEvent(new CustomEvent('love-toast', { detail: { text } }))
+  }
+
+  const handleStarClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    burst(e)
+    window.dispatchEvent(new CustomEvent('love-toast', { detail: { text: nextQuoteFromCursor() } }))
   }
 
   const gift = (k: string, x: number, y: number, w: number, h: number, fill: string, ribbon: string) => (
@@ -421,7 +428,7 @@ export function ChristmasTree() {
           {gift('g3', 352, 550, 58, 46, 'url(#giftGreen)', 'url(#ribbonGold)')}
 
           {/* Topper star: slender 4-point + soft glow */}
-          <g className="xmas-star" onClick={burstAndToast} style={{ cursor: 'pointer' }}>
+          <g className="xmas-star" onClick={handleStarClick} style={{ cursor: 'pointer' }}>
             <circle cx="300" cy="46" r="72" fill="url(#starGlow)" />
             <g transform="translate(300 46)">
               <path

@@ -35,7 +35,7 @@ export function LoveToast() {
       className="fixed left-0 right-0 flex justify-center pointer-events-none px-4"
       style={{ top: '22%', zIndex: 170 }}
     >
-      <div key={toast.id} className="love-toast font-hand">
+      <div key={toast.id} className={toast.text.length > 14 ? 'love-toast love-toast-long' : 'love-toast font-hand'}>
         {toast.text}
       </div>
     </div>
