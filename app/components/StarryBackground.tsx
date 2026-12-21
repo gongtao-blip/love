@@ -167,7 +167,7 @@ export function StarryBackground() {
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, #050818 0%, #0d0a2c 38%, #190a3a 72%, #220b45 100%)',
+            'linear-gradient(180deg, #04060f 0%, #0a0c20 42%, #120e28 74%, #170f30 100%)',
         }}
       />
 
@@ -200,7 +200,7 @@ export function StarryBackground() {
             height: '26vh',
             borderRadius: '50%',
             background:
-              'radial-gradient(ellipse at 40% 50%, rgba(120,90,255,0.22) 0%, rgba(255,120,210,0.15) 38%, rgba(120,90,255,0.05) 62%, transparent 78%)',
+              'radial-gradient(ellipse at 40% 50%, rgba(120,90,255,0.14) 0%, rgba(255,120,210,0.09) 38%, rgba(120,90,255,0.03) 62%, transparent 78%)',
             animation: 'aurora-drift 30s ease-in-out infinite alternate',
             willChange: 'transform',
           }}
@@ -214,7 +214,7 @@ export function StarryBackground() {
             height: '24vh',
             borderRadius: '50%',
             background:
-              'radial-gradient(ellipse at 60% 50%, rgba(255,140,190,0.18) 0%, rgba(120,200,255,0.14) 40%, rgba(255,140,190,0.04) 65%, transparent 78%)',
+              'radial-gradient(ellipse at 60% 50%, rgba(255,140,190,0.11) 0%, rgba(120,200,255,0.08) 40%, rgba(255,140,190,0.03) 65%, transparent 78%)',
             animation: 'aurora-drift 38s ease-in-out -8s infinite alternate-reverse',
             willChange: 'transform',
           }}

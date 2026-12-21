@@ -24,7 +24,7 @@ import { Snowfall } from './components/Snowfall'
 import { LoveToast } from './components/LoveToast'
 import { isChristmasSeason } from '@/lib/season'
 
-const XMAS_PALETTE = ['#FFD166', '#FF5C6C', '#FFFFFF', '#7FE3FF', '#FF9ABD'] as const
+const XMAS_PALETTE = ['#F2D9A6', '#FFFFFF', '#E7A3B4', '#E8C98A', '#C9E4DC'] as const
 
 export default function Home() {
   const [photos, setPhotos] = useState<readonly string[]>([...getDemoPhotos()])
@@ -53,6 +53,7 @@ export default function Home() {
     <div className="app-screen">
       {/* Starry night background */}
       <StarryBackground />
+      <div className="vignette" />
 
       {/* Soft moonlight glow on tree area */}
       <div className="absolute inset-0" style={{ zIndex: 1 }}>
@@ -107,9 +108,9 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.6 }}
             className="absolute left-1/2 -translate-x-1/2"
-            style={{ bottom: '2%', zIndex: 30 }}
+            style={{ bottom: 'calc(1.2% + env(safe-area-inset-bottom, 0px))', zIndex: 30 }}
           >
-            <NamesDisplay partner1={CONFIG.partner1} partner2={CONFIG.partner2} message={CONFIG.sweetMessage} quote={quote} onQuoteClick={handleNextQuote} festive={xmas ? 'Merry Christmas 🎄' : undefined} />
+            <NamesDisplay partner1={CONFIG.partner1} partner2={CONFIG.partner2} message={CONFIG.sweetMessage} quote={quote} onQuoteClick={handleNextQuote} festive={xmas ? 'MERRY CHRISTMAS' : undefined} />
             <Milestone anniversaries={CONFIG.anniversaries} startDate={CONFIG.startDate} />
           </motion.div>
         )}

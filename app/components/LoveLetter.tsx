@@ -36,18 +36,14 @@ export function LoveLetter({ lines, signature }: LoveLetterProps) {
           e.stopPropagation()
           setOpen(o => !o)
         }}
-        className="fixed top-20 right-4 w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-sm"
-        style={{
-          zIndex: 200,
-          background: 'rgba(255, 255, 255, 0.16)',
-          border: '1px solid rgba(255, 183, 197, 0.55)',
-          boxShadow: open ? '0 0 18px rgba(255,105,180,0.55)' : 'none',
-        }}
+        className="glass-btn fixed top-20 right-4"
+        style={{ zIndex: 200 }}
         aria-label="打开情书"
       >
-        <span className="text-xl" style={{ display: 'inline-block', animation: 'music-pulse 2.5s ease-in-out infinite' }}>
-          💌
-        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3.5" y="5.5" width="17" height="13" rx="2.2" />
+          <path d="M4 7.2l8 5.8 8-5.8" />
+        </svg>
       </button>
 
       {open && (

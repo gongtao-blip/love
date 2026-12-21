@@ -3,22 +3,12 @@
 import { motion } from 'framer-motion'
 import { useMemo } from 'react'
 
-type BallColor = 'red' | 'gold' | 'pink' | 'silver'
+type BallColor = 'gold' | 'rose' | 'ivory' | 'red'
 
 interface Tier {
   readonly top: number
   readonly bottom: number
   readonly halfW: number
-}
-
-interface Bough {
-  readonly x: number
-  readonly y: number
-  readonly rx: number
-  readonly ry: number
-  readonly rot: number
-  readonly fill: string
-  readonly snow: boolean
 }
 
 interface Ball {
@@ -28,39 +18,69 @@ interface Ball {
   readonly c: BallColor
 }
 
-interface LightDot {
+interface Light {
   readonly x: number
   readonly y: number
-  readonly c: string
   readonly d: number
 }
 
+interface SnowDot {
+  readonly x: number
+  readonly y: number
+  readonly r: number
+  readonly o: number
+}
+
 const TIERS: readonly Tier[] = [
-  { top: 300, bottom: 560, halfW: 245 },
-  { top: 245, bottom: 500, halfW: 210 },
-  { top: 195, bottom: 445, halfW: 176 },
-  { top: 150, bottom: 392, halfW: 144 },
-  { top: 110, bottom: 342, halfW: 112 },
-  { top: 74, bottom: 292, halfW: 80 },
+  { top: 305, bottom: 548, halfW: 236 },
+  { top: 252, bottom: 496, halfW: 198 },
+  { top: 200, bottom: 444, halfW: 162 },
+  { top: 152, bottom: 392, halfW: 128 },
+  { top: 106, bottom: 344, halfW: 96 },
+  { top: 66, bottom: 300, halfW: 64 },
 ]
 
-const BOUGH_FILLS = ['url(#boughGrad1)', 'url(#boughGrad2)', 'url(#boughGrad3)'] as const
-const LIGHT_COLORS = ['#FFE9A0', '#FF6B7A', '#8FEAFF', '#FFFFFF'] as const
-const BALL_ORDER: readonly BallColor[] = ['red', 'gold', 'pink', 'silver']
+const ORNAMENTS: readonly Ball[] = [
+  { x: 214, y: 514, r: 10, c: 'gold' },
+  { x: 300, y: 528, r: 11, c: 'rose' },
+  { x: 386, y: 512, r: 10, c: 'gold' },
+  { x: 172, y: 462, r: 9, c: 'ivory' },
+  { x: 256, y: 470, r: 9, c: 'red' },
+  { x: 340, y: 466, r: 9, c: 'gold' },
+  { x: 424, y: 458, r: 9, c: 'rose' },
+  { x: 216, y: 408, r: 8, c: 'gold' },
+  { x: 290, y: 414, r: 8, c: 'ivory' },
+  { x: 372, y: 404, r: 8, c: 'gold' },
+  { x: 238, y: 350, r: 7, c: 'rose' },
+  { x: 310, y: 356, r: 7, c: 'red' },
+  { x: 372, y: 346, r: 7, c: 'ivory' },
+  { x: 268, y: 300, r: 6.5, c: 'gold' },
+  { x: 336, y: 296, r: 6.5, c: 'rose' },
+  { x: 280, y: 244, r: 6, c: 'ivory' },
+  { x: 328, y: 238, r: 6, c: 'gold' },
+  { x: 300, y: 182, r: 5.5, c: 'rose' },
+]
+
+const HEARTS: readonly { readonly x: number; readonly y: number; readonly s: number }[] = [
+  { x: 236, y: 398, s: 0.8 },
+  { x: 354, y: 428, s: 0.75 },
+  { x: 300, y: 264, s: 0.7 },
+]
+
 const BALL_FILL: Record<BallColor, string> = {
-  red: 'url(#ballRed)',
   gold: 'url(#ballGold)',
-  pink: 'url(#ballPink)',
-  silver: 'url(#ballSilver)',
+  rose: 'url(#ballRose)',
+  ivory: 'url(#ballIvory)',
+  red: 'url(#ballRed)',
 }
 
 const BLESSINGS: readonly string[] = [
-  '🎄 圣诞快乐，宝宝！',
-  '🎁 这份礼物是：一直一直喜欢你',
-  '🍬 糖果归你，你归我',
-  '⛄ 冬天很冷，但有你就很暖',
-  '🌟 新的一年，也要在一起',
-  '❤️ 平安夜快乐，我的宝贝',
+  '圣诞快乐，宝宝。',
+  '这份礼物是：一直一直喜欢你。',
+  '糖果归你，你归我。',
+  '冬天很冷，有你就很暖。',
+  '新的一年，也要在一起。',
+  '平安夜快乐，我的宝贝。',
 ]
 
 function makeRng(seed: number) {
@@ -71,57 +91,53 @@ function makeRng(seed: number) {
   }
 }
 
-export function ChristmasTree() {
-  const { boughs, balls, lights } = useMemo(() => {
-    const rng = makeRng(20241225)
-    const boughsOut: Bough[] = []
-    const ballsOut: Ball[] = []
-    const lightsOut: LightDot[] = []
-    const ballCounts = [5, 5, 4, 4, 3, 2]
+function skirtPath(tier: Tier): string {
+  const { top, bottom, halfW } = tier
+  const h = bottom - top
+  const xL = 300 - halfW
+  const xR = 300 + halfW
+  const s = halfW / 3
+  let d = `M300 ${top}`
+  d += ` C ${300 - halfW * 0.34} ${top + h * 0.5} ${300 - halfW * 0.78} ${bottom - h * 0.14} ${xL} ${bottom}`
+  d += ` Q ${xL + s * 0.5} ${bottom + 13} ${xL + s} ${bottom}`
+  d += ` Q ${300 - s * 0.5} ${bottom + 14} ${300} ${bottom + 2}`
+  d += ` Q ${300 + s * 0.5} ${bottom + 14} ${xR - s} ${bottom}`
+  d += ` Q ${xR - s * 0.5} ${bottom + 13} ${xR} ${bottom}`
+  d += ` C ${300 + halfW * 0.78} ${bottom - h * 0.14} ${300 + halfW * 0.34} ${top + h * 0.5} 300 ${top}`
+  d += ' Z'
+  return d
+}
 
-    TIERS.forEach((tier, i) => {
-      const n = Math.max(5, Math.round(tier.halfW / 15))
-      const step = (2 * tier.halfW) / n
+export function ChristmasTree() {
+  const { lights, snow } = useMemo(() => {
+    const rng = makeRng(1225)
+    const lightsOut: Light[] = []
+    const snowOut: SnowDot[] = []
+
+    TIERS.slice(0, 5).forEach((tier, i) => {
+      const x1 = 300 - tier.halfW * 0.8
+      const x2 = 300 + tier.halfW * 0.8
+      const y0 = tier.bottom - 30
+      const sag = 14 + tier.halfW * 0.055
+      const n = Math.max(6, Math.round(tier.halfW / 20))
       for (let k = 0; k < n; k++) {
         const t = (k + 0.5) / n
-        const x = 300 - tier.halfW + t * 2 * tier.halfW
-        const u = (x - 300) / tier.halfW
-        const yEdge = tier.bottom + 12 * (1 - u * u)
-        const rx = step * 0.68
-        const ry = rx * 0.55
-        let shade = (k + i) % 3
-        if (u > 0.35 && shade > 0) shade -= 1
-        const snow = i >= 4 ? rng() < 0.85 : rng() < 0.5
-        boughsOut.push({ x, y: yEdge, rx, ry, rot: u * 22, fill: BOUGH_FILLS[shade], snow })
-      }
-
-      if (i < 5) {
-        const x1 = 300 - tier.halfW * 0.8
-        const x2 = 300 + tier.halfW * 0.8
-        const y0 = tier.bottom - 34
-        const sag = 18 + tier.halfW * 0.07
-        const ln = Math.round(tier.halfW / 19)
-        for (let k = 0; k < ln; k++) {
-          const t = (k + 0.5) / ln
-          const it = 1 - t
-          const x = it * it * x1 + 2 * it * t * 300 + t * t * x2
-          const y = it * it * y0 + 2 * it * t * (y0 + sag) + t * t * y0
-          lightsOut.push({ x, y, c: LIGHT_COLORS[(k + i) % LIGHT_COLORS.length], d: (k * 0.18 + i * 0.27) % 2 })
-        }
-      }
-
-      const cnt = ballCounts[i]
-      for (let j = 0; j < cnt; j++) {
-        const t = (j + 0.5) / cnt + (rng() - 0.5) * 0.06
-        const x = 300 - tier.halfW * 0.84 + t * 1.68 * tier.halfW
-        const u = (x - 300) / tier.halfW
-        const yEdge = tier.bottom + 12 * (1 - u * u)
-        const r = Math.max(5.5, (11 - i * 0.9) * (0.85 + rng() * 0.35))
-        ballsOut.push({ x, y: yEdge + 15 + rng() * 7, r, c: BALL_ORDER[(j + i) % BALL_ORDER.length] })
+        const it = 1 - t
+        const x = it * it * x1 + 2 * it * t * 300 + t * t * x2
+        const y = it * it * y0 + 2 * it * t * (y0 + sag) + t * t * y0
+        lightsOut.push({ x, y, d: (k * 0.21 + i * 0.33) % 2.2 })
       }
     })
 
-    return { boughs: boughsOut, balls: ballsOut, lights: lightsOut }
+    for (let i = 0; i < 22; i++) {
+      const t = rng()
+      const y = 140 + rng() * 380
+      const halfW = Math.max(24, 236 * (1 - (y - 130) / 470))
+      const x = 300 + (t - 0.5) * 2 * halfW * 0.86
+      snowOut.push({ x, y, r: 1 + rng() * 1.4, o: 0.35 + rng() * 0.4 })
+    }
+
+    return { lights: lightsOut, snow: snowOut }
   }, [])
 
   const burst = (e: React.MouseEvent) => {
@@ -137,295 +153,254 @@ export function ChristmasTree() {
 
   const gift = (k: string, x: number, y: number, w: number, h: number, fill: string, ribbon: string) => (
     <g key={k} onClick={burstAndToast} style={{ cursor: 'pointer' }}>
-      <ellipse cx={x + w / 2} cy={y + h + 2} rx={w * 0.62} ry={5.5} fill="rgba(10,12,40,0.35)" />
-      <rect x={x} y={y} width={w} height={h} rx={5} fill={fill} />
-      <rect x={x - 2} y={y - 1} width={w + 4} height={Math.max(12, h * 0.26)} rx={5} fill={fill} />
-      <rect
-        x={x + w / 2 - Math.max(3.5, w * 0.07)}
-        y={y - 1}
-        width={Math.max(7, w * 0.14)}
-        height={h + 1}
-        fill={ribbon}
-      />
-      <rect x={x} y={y + h * 0.45} width={w} height={Math.max(6, h * 0.12)} fill={ribbon} />
+      <ellipse cx={x + w / 2} cy={y + h + 2} rx={w * 0.6} ry={4.5} fill="rgba(4,6,18,0.4)" />
+      <rect x={x} y={y} width={w} height={h} rx={3} fill={fill} />
+      <rect x={x - 1.5} y={y - 0.5} width={w + 3} height={Math.max(10, h * 0.24)} rx={3} fill={fill} />
+      <rect x={x + w / 2 - 2.5} y={y - 0.5} width={5} height={h + 0.5} fill={ribbon} />
+      <rect x={x} y={y + h * 0.46} width={w} height={3.5} fill={ribbon} />
       <path
-        d={`M${x + w / 2} ${y} C ${x + w / 2 - w * 0.3} ${y - h * 0.34} ${x + w / 2 - w * 0.5} ${y - h * 0.04} ${x + w / 2} ${y} Z`}
-        fill={ribbon}
+        d={`M${x + w / 2} ${y} C ${x + w / 2 - w * 0.26} ${y - h * 0.3} ${x + w / 2 - w * 0.44} ${y - h * 0.04} ${x + w / 2} ${y} Z`}
+        fill="none"
+        stroke={ribbon}
+        strokeWidth="2"
       />
       <path
-        d={`M${x + w / 2} ${y} C ${x + w / 2 + w * 0.3} ${y - h * 0.34} ${x + w / 2 + w * 0.5} ${y - h * 0.04} ${x + w / 2} ${y} Z`}
-        fill={ribbon}
+        d={`M${x + w / 2} ${y} C ${x + w / 2 + w * 0.26} ${y - h * 0.3} ${x + w / 2 + w * 0.44} ${y - h * 0.04} ${x + w / 2} ${y} Z`}
+        fill="none"
+        stroke={ribbon}
+        strokeWidth="2"
       />
-      <circle
-        cx={x + w / 2}
-        cy={y}
-        r={Math.max(4, w * 0.07)}
-        fill={ribbon}
-        stroke="rgba(255,255,255,0.55)"
-        strokeWidth="0.8"
-      />
+      <circle cx={x + w / 2} cy={y} r={2.6} fill={ribbon} />
     </g>
   )
 
   return (
     <div
-      className="absolute left-1/2 bottom-[1%] -translate-x-1/2 cursor-pointer"
+      className="absolute left-1/2 -translate-x-1/2 cursor-pointer"
       style={{
-        width: 'var(--tree-h, min(84vmin, 60vh))',
-        height: 'var(--tree-h, min(84vmin, 60vh))',
+        bottom: 'calc(var(--bottom-h, 100px) + 6px)',
+        width: 'var(--tree-h, min(88vmin, 48vh))',
+        height: 'var(--tree-h, min(88vmin, 48vh))',
         zIndex: 10,
       }}
       onClick={burst}
     >
       <motion.div
         className="w-full h-full"
-        animate={{ rotate: [-0.7, 0.7] }}
-        transition={{ duration: 9, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
+        animate={{ rotate: [-0.6, 0.6] }}
+        transition={{ duration: 10, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
         style={{ transformOrigin: 'bottom center', willChange: 'transform' }}
       >
         <svg viewBox="0 0 600 620" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="boughGrad1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#43b585" />
-              <stop offset="55%" stopColor="#1f7d58" />
-              <stop offset="100%" stopColor="#12523b" />
+            <linearGradient id="tierA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2E7059" />
+              <stop offset="55%" stopColor="#194B3A" />
+              <stop offset="100%" stopColor="#0D2F24" />
             </linearGradient>
-            <linearGradient id="boughGrad2" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2f9a6e" />
-              <stop offset="55%" stopColor="#176349" />
-              <stop offset="100%" stopColor="#0c3f2d" />
+            <linearGradient id="tierB" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#28634E" />
+              <stop offset="55%" stopColor="#154233" />
+              <stop offset="100%" stopColor="#0A271E" />
             </linearGradient>
-            <linearGradient id="boughGrad3" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#23815e" />
-              <stop offset="55%" stopColor="#114e39" />
-              <stop offset="100%" stopColor="#082e20" />
+            <linearGradient id="tierLight" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#BFE8D4" stopOpacity="0.22" />
+              <stop offset="55%" stopColor="#BFE8D4" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="#BFE8D4" stopOpacity="0" />
             </linearGradient>
-            <linearGradient id="tierGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#124d38" />
-              <stop offset="100%" stopColor="#0a3324" />
+            <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#F1F3F9" />
+              <stop offset="100%" stopColor="#C7D2E6" />
             </linearGradient>
-            <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F4F8FF" />
-              <stop offset="100%" stopColor="#C4D7F4" />
-            </linearGradient>
+            <radialGradient id="aura" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stopColor="#F2D9A6" stopOpacity="0.16" />
+              <stop offset="45%" stopColor="#E8C98A" stopOpacity="0.07" />
+              <stop offset="100%" stopColor="#E8C98A" stopOpacity="0" />
+            </radialGradient>
             <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#FFF6CC" stopOpacity="0.85" />
-              <stop offset="45%" stopColor="#FFD85E" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#FFD85E" stopOpacity="0" />
+              <stop offset="0%" stopColor="#FFF6DA" stopOpacity="0.8" />
+              <stop offset="40%" stopColor="#F2D9A6" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#F2D9A6" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="starFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FFFBE3" />
-              <stop offset="50%" stopColor="#FFDD66" />
-              <stop offset="100%" stopColor="#F5A623" />
+              <stop offset="0%" stopColor="#FFFDF4" />
+              <stop offset="45%" stopColor="#F4DFAE" />
+              <stop offset="100%" stopColor="#CBA45F" />
             </linearGradient>
-            <radialGradient id="ballRed" cx="35%" cy="30%" r="75%">
-              <stop offset="0%" stopColor="#FFD9DE" />
-              <stop offset="35%" stopColor="#F2334E" />
-              <stop offset="100%" stopColor="#7A0E1D" />
+            <radialGradient id="ballGold" cx="34%" cy="30%" r="78%">
+              <stop offset="0%" stopColor="#FFF8E6" />
+              <stop offset="32%" stopColor="#E9CB92" />
+              <stop offset="72%" stopColor="#C69B52" />
+              <stop offset="100%" stopColor="#7A5A24" />
             </radialGradient>
-            <radialGradient id="ballGold" cx="35%" cy="30%" r="75%">
-              <stop offset="0%" stopColor="#FFFCE8" />
-              <stop offset="38%" stopColor="#FFCF4D" />
-              <stop offset="100%" stopColor="#9A6A0B" />
+            <radialGradient id="ballRose" cx="34%" cy="30%" r="78%">
+              <stop offset="0%" stopColor="#FFEDF2" />
+              <stop offset="34%" stopColor="#E7A3B4" />
+              <stop offset="74%" stopColor="#C97A8E" />
+              <stop offset="100%" stopColor="#7C4152" />
             </radialGradient>
-            <radialGradient id="ballPink" cx="35%" cy="30%" r="75%">
-              <stop offset="0%" stopColor="#FFE6F0" />
-              <stop offset="38%" stopColor="#FF6FA8" />
-              <stop offset="100%" stopColor="#9E2654" />
-            </radialGradient>
-            <radialGradient id="ballSilver" cx="35%" cy="30%" r="75%">
+            <radialGradient id="ballIvory" cx="34%" cy="30%" r="78%">
               <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="42%" stopColor="#CFE0FF" />
-              <stop offset="100%" stopColor="#5F78A8" />
+              <stop offset="42%" stopColor="#EFE9DC" />
+              <stop offset="78%" stopColor="#BEB5A2" />
+              <stop offset="100%" stopColor="#7A7363" />
             </radialGradient>
-            <linearGradient id="giftRed" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FF6B7A" />
-              <stop offset="100%" stopColor="#C01C30" />
+            <radialGradient id="ballRed" cx="34%" cy="30%" r="78%">
+              <stop offset="0%" stopColor="#F8CBD0" />
+              <stop offset="38%" stopColor="#C4535E" />
+              <stop offset="80%" stopColor="#98323D" />
+              <stop offset="100%" stopColor="#5E1A22" />
+            </radialGradient>
+            <linearGradient id="giftIvory" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FAF7F0" />
+              <stop offset="100%" stopColor="#D8CFBD" />
             </linearGradient>
-            <linearGradient id="giftGold" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FFE590" />
-              <stop offset="100%" stopColor="#D29B16" />
+            <linearGradient id="giftGreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2F6E57" />
+              <stop offset="100%" stopColor="#123a2d" />
             </linearGradient>
-            <linearGradient id="giftBlue" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#78B8FF" />
-              <stop offset="100%" stopColor="#2C5DB8" />
-            </linearGradient>
-            <linearGradient id="giftPink" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FF9EC6" />
-              <stop offset="100%" stopColor="#DA4C8C" />
+            <linearGradient id="giftRose" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#EDB6C4" />
+              <stop offset="100%" stopColor="#B46A7C" />
             </linearGradient>
             <linearGradient id="ribbonGold" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FFF3C0" />
-              <stop offset="100%" stopColor="#FFC93C" />
+              <stop offset="0%" stopColor="#FFF4D4" />
+              <stop offset="100%" stopColor="#D9B26A" />
             </linearGradient>
-            <linearGradient id="ribbonWhite" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="ribbonIvory" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#D6E0F5" />
+              <stop offset="100%" stopColor="#DCE2EC" />
             </linearGradient>
-            <linearGradient id="ribbonRed" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FF7A87" />
-              <stop offset="100%" stopColor="#D0263C" />
-            </linearGradient>
-            <radialGradient id="xmasAura" cx="50%" cy="42%" r="55%">
-              <stop offset="0%" stopColor="#7FE3C0" stopOpacity="0.26" />
-              <stop offset="52%" stopColor="#FFD166" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#FFD166" stopOpacity="0" />
-            </radialGradient>
           </defs>
 
-          {/* Soft aura */}
-          <ellipse cx="300" cy="300" rx="295" ry="280" fill="url(#xmasAura)" />
+          {/* Soft warm aura */}
+          <ellipse cx="300" cy="300" rx="300" ry="290" fill="url(#aura)" />
 
           {/* Trunk */}
-          <rect x="283" y="540" width="34" height="66" rx="5" fill="#4a2c17" />
-          <rect x="283" y="540" width="9" height="66" rx="4" fill="rgba(255,220,170,0.16)" />
+          <rect x="287" y="540" width="26" height="58" rx="3" fill="#3b2618" />
+          <rect x="287" y="540" width="7" height="58" rx="3" fill="rgba(232,201,138,0.14)" />
 
-          {/* Tree tiers: base + bushy boughs + snow caps */}
-          {TIERS.map((tier, i) => {
-            const xL = 300 - tier.halfW
-            const xR = 300 + tier.halfW
-            return (
-              <g key={`tier-${i}`}>
-                <path
-                  d={`M300 ${tier.top} L ${xL} ${tier.bottom - 10} L ${xR} ${tier.bottom - 10} Z`}
-                  fill="url(#tierGrad)"
-                />
-                <path
-                  d={`M300 ${tier.top} L ${xR} ${tier.bottom - 10} L ${300 + tier.halfW * 0.32} ${tier.bottom - 10} Z`}
-                  fill="rgba(150,235,190,0.13)"
-                />
-              </g>
-            )
-          })}
-          {boughs.map((g, gi) => (
-            <g key={`bough-${gi}`}>
-              <ellipse
-                cx={g.x}
-                cy={g.y}
-                rx={g.rx}
-                ry={g.ry}
-                transform={`rotate(${g.rot} ${g.x} ${g.y})`}
-                fill={g.fill}
+          {/* Tree tiers */}
+          {TIERS.map((tier, i) => (
+            <g key={`tier-${i}`}>
+              <path
+                d={skirtPath(tier)}
+                fill={i % 2 === 0 ? 'url(#tierA)' : 'url(#tierB)'}
+                stroke="rgba(232,201,138,0.42)"
+                strokeWidth="1.1"
+                strokeLinejoin="round"
               />
-              {g.snow && (
-                <ellipse
-                  cx={g.x}
-                  cy={g.y - g.ry * 0.42}
-                  rx={g.rx * 0.72}
-                  ry={g.ry * 0.4}
-                  transform={`rotate(${g.rot} ${g.x} ${g.y})`}
-                  fill="#EEF5FF"
-                  opacity="0.88"
-                />
-              )}
+              <path d={skirtPath(tier)} fill="url(#tierLight)" />
             </g>
           ))}
 
-          {/* Garland strings + glowing fairy lights */}
+          {/* Fine snow dusting */}
+          {snow.map((s, i) => (
+            <circle key={`snowdot-${i}`} cx={s.x} cy={s.y} r={s.r} fill="#F4F7FF" opacity={s.o} />
+          ))}
+
+          {/* Delicate light strings */}
           {TIERS.slice(0, 5).map((tier, i) => {
             const x1 = 300 - tier.halfW * 0.8
             const x2 = 300 + tier.halfW * 0.8
-            const y0 = tier.bottom - 34
+            const y0 = tier.bottom - 30
             return (
               <path
                 key={`garland-${i}`}
-                d={`M ${x1} ${y0} Q 300 ${y0 + 18 + tier.halfW * 0.07} ${x2} ${y0}`}
+                d={`M ${x1} ${y0} Q 300 ${y0 + 14 + tier.halfW * 0.055} ${x2} ${y0}`}
                 fill="none"
-                stroke="rgba(255,228,165,0.3)"
-                strokeWidth="1.4"
+                stroke="rgba(232,201,138,0.2)"
+                strokeWidth="0.9"
               />
             )
           })}
           {lights.map((l, i) => (
             <g key={`light-${i}`} className="xmas-light" style={{ animationDelay: `${l.d}s` }}>
-              <circle cx={l.x} cy={l.y} r={5} fill={l.c} opacity="0.22" />
-              <circle cx={l.x} cy={l.y} r={2.2} fill={l.c} />
-              <circle cx={l.x} cy={l.y} r={1} fill="#FFFFFF" opacity="0.85" />
+              <circle cx={l.x} cy={l.y} r={4.6} fill="#FFE7B3" opacity="0.14" />
+              <circle cx={l.x} cy={l.y} r={1.7} fill="#FFEDC4" />
             </g>
           ))}
 
-          {/* Glossy ornament balls (clickable) */}
-          {balls.map((b, i) => (
-            <g
-              key={`ball-${i}`}
-              onClick={burst}
-              style={{ cursor: 'pointer' }}
-            >
+          {/* Hanging hearts */}
+          {HEARTS.map((h, i) => (
+            <g key={`heart-${i}`}>
               <line
-                x1={b.x}
-                y1={b.y - b.r - 11}
-                x2={b.x}
-                y2={b.y - b.r}
-                stroke="rgba(255,255,255,0.3)"
-                strokeWidth="1"
+                x1={h.x}
+                y1={h.y - 16}
+                x2={h.x}
+                y2={h.y - 3}
+                stroke="rgba(232,201,138,0.35)"
+                strokeWidth="0.8"
               />
-              <circle cx={b.x} cy={b.y} r={b.r + 5} fill={BALL_FILL[b.c]} opacity="0.18" />
-              <circle cx={b.x} cy={b.y} r={b.r} fill={BALL_FILL[b.c]} />
+              <g transform={`translate(${h.x - 12 * h.s} ${h.y - 2}) scale(${h.s})`}>
+                <path
+                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                  fill="url(#ballRose)"
+                />
+              </g>
+            </g>
+          ))}
+
+          {/* Glossy ornaments */}
+          {ORNAMENTS.map((o, i) => (
+            <g key={`orn-${i}`} onClick={burst} style={{ cursor: 'pointer' }}>
+              <line
+                x1={o.x}
+                y1={o.y - o.r - 10}
+                x2={o.x}
+                y2={o.y - o.r}
+                stroke="rgba(232,201,138,0.32)"
+                strokeWidth="0.8"
+              />
+              <circle cx={o.x} cy={o.y} r={o.r + 4} fill={BALL_FILL[o.c]} opacity="0.16" />
+              <circle cx={o.x} cy={o.y} r={o.r} fill={BALL_FILL[o.c]} />
               <circle
-                cx={b.x - b.r * 0.35}
-                cy={b.y - b.r * 0.38}
-                r={b.r * 0.3}
+                cx={o.x - o.r * 0.34}
+                cy={o.y - o.r * 0.38}
+                r={o.r * 0.26}
                 fill="#FFFFFF"
-                opacity="0.8"
+                opacity="0.78"
               />
             </g>
           ))}
 
-          {/* Snow ground */}
+          {/* Ground: soft shadow + snow mounds */}
+          <ellipse cx="300" cy="576" rx="248" ry="16" fill="rgba(4,8,20,0.45)" />
           <path
-            d="M0 598 Q120 578 260 590 Q420 604 520 584 Q560 576 600 586 L600 620 L0 620 Z"
-            fill="url(#snowGrad)"
+            d="M0 592 C 90 574, 180 580, 260 588 C 360 598, 470 596, 600 580 L 600 620 L 0 620 Z"
+            fill="url(#snowGround)"
           />
           <path
-            d="M0 611 Q160 598 320 606 Q470 614 600 600 L600 620 L0 620 Z"
-            fill="#AFC5EE"
-            opacity="0.55"
+            d="M0 604 C 140 594, 300 600, 460 604 C 520 606, 570 602, 600 600 L 600 620 L 0 620 Z"
+            fill="#B9C5DC"
+            opacity="0.5"
           />
 
-          {/* Gifts (clickable) */}
-          {gift('g1', 156, 544, 72, 58, 'url(#giftRed)', 'url(#ribbonGold)')}
-          {gift('g2', 232, 566, 52, 42, 'url(#giftGold)', 'url(#ribbonRed)')}
-          {gift('g3', 288, 576, 44, 32, 'url(#giftPink)', 'url(#ribbonWhite)')}
-          {gift('g4', 336, 548, 68, 56, 'url(#giftBlue)', 'url(#ribbonGold)')}
-          {gift('g5', 408, 566, 46, 40, 'url(#giftRed)', 'url(#ribbonWhite)')}
+          {/* Refined gifts */}
+          {gift('g1', 162, 548, 62, 48, 'url(#giftIvory)', 'url(#ribbonGold)')}
+          {gift('g2', 236, 566, 44, 32, 'url(#giftRose)', 'url(#ribbonIvory)')}
+          {gift('g3', 352, 550, 58, 46, 'url(#giftGreen)', 'url(#ribbonGold)')}
 
-          {/* Snow sparkles */}
-          {[60, 130, 205, 285, 360, 430, 505, 560].map((x, i) => (
-            <circle
-              key={`snow-spark-${i}`}
-              cx={x}
-              cy={599 - (i % 3) * 5}
-              r={1.5 + (i % 2) * 0.6}
-              fill="#FFFFFF"
-              opacity={0.78}
-            />
-          ))}
-
-          {/* Topper star (clickable) */}
-          <g
-            className="xmas-star"
-            onClick={burstAndToast}
-            style={{ cursor: 'pointer' }}
-          >
-            <circle cx="300" cy="52" r="68" fill="url(#starGlow)" />
-            <g transform="translate(300 52)">
+          {/* Topper star: slender 4-point + soft glow */}
+          <g className="xmas-star" onClick={burstAndToast} style={{ cursor: 'pointer' }}>
+            <circle cx="300" cy="46" r="72" fill="url(#starGlow)" />
+            <g transform="translate(300 46)">
               <path
-                d="M0,-34 L8.6,-10.9 L33,-10.5 L13.6,4.8 L20.7,28.8 L0,14.2 L-20.7,28.8 L-13.6,4.8 L-33,-10.5 L-8.6,-10.9 Z"
+                d="M0,-34 C 2,-11 6,-6 28,0 C 6,6 2,11 0,34 C -2,11 -6,6 -28,0 C -6,-6 -2,-11 0,-34 Z"
                 fill="url(#starFill)"
-                stroke="#FFF8D8"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
+                stroke="rgba(255,250,235,0.65)"
+                strokeWidth="0.8"
               />
               <path
-                d="M0,-34 L0,-8 L8.6,-10.9 Z"
-                fill="rgba(255,255,255,0.5)"
+                d="M0,-15 C 1,-5 3,-3 12,0 C 3,3 1,5 0,15 C -1,5 -3,3 -12,0 C -3,-3 -1,-5 0,-15 Z"
+                fill="url(#starFill)"
+                opacity="0.75"
+                transform="rotate(45)"
               />
             </g>
-            <line x1="300" y1="4" x2="300" y2="-14" stroke="rgba(255,242,190,0.75)" strokeWidth="1.8" strokeLinecap="round" />
-            <line x1="220" y1="52" x2="240" y2="52" stroke="rgba(255,242,190,0.55)" strokeWidth="1.5" strokeLinecap="round" />
-            <line x1="360" y1="52" x2="380" y2="52" stroke="rgba(255,242,190,0.55)" strokeWidth="1.5" strokeLinecap="round" />
-            <line x1="243" y1="20" x2="256" y2="28" stroke="rgba(255,242,190,0.45)" strokeWidth="1.3" strokeLinecap="round" />
-            <line x1="357" y1="20" x2="344" y2="28" stroke="rgba(255,242,190,0.45)" strokeWidth="1.3" strokeLinecap="round" />
+            <line x1="300" y1="0" x2="300" y2="-16" stroke="rgba(255,242,205,0.55)" strokeWidth="1.3" strokeLinecap="round" />
+            <line x1="204" y1="46" x2="226" y2="46" stroke="rgba(255,242,205,0.4)" strokeWidth="1.2" strokeLinecap="round" />
+            <line x1="374" y1="46" x2="396" y2="46" stroke="rgba(255,242,205,0.4)" strokeWidth="1.2" strokeLinecap="round" />
           </g>
         </svg>
       </motion.div>

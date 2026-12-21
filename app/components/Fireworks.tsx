@@ -565,17 +565,14 @@ export function Fireworks() {
             window.setTimeout(() => setGreetShow(false), 9800),
           ]
         }}
-        className="fixed bottom-6 left-6 w-14 h-14 rounded-full flex items-center justify-center text-2xl"
-        style={{
-          zIndex: 200,
-          background: 'rgba(255, 255, 255, 0.16)',
-          border: '1px solid rgba(255, 183, 197, 0.6)',
-          boxShadow: '0 0 18px rgba(255, 105, 180, 0.35)',
-          backdropFilter: 'blur(6px)',
-        }}
+        className="glass-btn fixed bottom-6 left-6"
+        style={{ zIndex: 200 }}
         aria-label="放烟花"
       >
-        🎆
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3v3.6M12 17.4V21M3 12h3.6M17.4 12H21M5.6 5.6l2.5 2.5M15.9 15.9l2.5 2.5M18.4 5.6l-2.5 2.5M8.1 15.9l-2.5 2.5" />
+          <circle cx="12" cy="12" r="1.8" />
+        </svg>
       </button>
       {greetShow && (
         <div
@@ -584,7 +581,7 @@ export function Fireworks() {
         >
           <div className="xmas-greeting">
             <p className="font-hand xmas-greeting-main">宝宝 圣诞快乐</p>
-            <p className="xmas-greeting-sub">🎄 Merry Christmas 🎁</p>
+            <p className="xmas-greeting-sub">MERRY CHRISTMAS</p>
           </div>
         </div>
       )}

@@ -192,41 +192,31 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
 
   return (
     <button
+      type="button"
       onClick={(e) => {
         e.stopPropagation()
         if (hasStarted) toggleMusic()
         else startMusic()
       }}
-      className="fixed top-4 right-4 w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-sm"
-      style={{
-        zIndex: 200,
-        background: 'rgba(255, 255, 255, 0.16)',
-        border: '1px solid rgba(255, 183, 197, 0.55)',
-        boxShadow: isPlaying ? '0 0 18px rgba(255,105,180,0.55)' : 'none',
-        transition: 'box-shadow 0.3s ease',
-        animation: isPlaying ? 'music-pulse 2s ease-in-out infinite' : 'none',
-      }}
+      className="glass-btn fixed top-4 right-4"
+      style={{ zIndex: 200 }}
       aria-label={isPlaying ? '暂停音乐' : '播放音乐'}
     >
-      <span
-        className="text-xl"
-        style={{
-          animation: isPlaying ? 'spin 3s linear infinite' : 'none',
-          display: 'inline-block',
-        }}
+      <svg
+        className={isPlaying ? 'icon-spin' : undefined}
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
-        🎵
-      </span>
-      <style jsx global>{`
-        @keyframes music-pulse {
-          0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 105, 180, 0.4); }
-          50% { transform: scale(1.05); box-shadow: 0 0 20px 5px rgba(255, 105, 180, 0.2); }
-        }
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
+        <path d="M9 18V6l10-2v12" />
+        <circle cx="6.6" cy="18" r="2.4" />
+        <circle cx="16.6" cy="16" r="2.4" />
+      </svg>
     </button>
   )
 }

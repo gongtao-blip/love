@@ -507,4 +507,292 @@ body {
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* Poster zones: timer / photo ring / tree / caption */
+:root {
+  --top-h: clamp(104px, 13vh, 124px);
+  --bottom-h: clamp(100px, 14.5vh, 126px);
+  --ring-h: clamp(112px, 15vh, 168px);
+  --tree-h: min(88vmin, 48vh, calc(100vh - var(--top-h) - var(--ring-h) - var(--bottom-h) - 16px));
+}
+@supports (height: 100dvh) {
+  :root {
+    --top-h: clamp(104px, 13dvh, 124px);
+    --bottom-h: clamp(100px, 14.5dvh, 126px);
+    --ring-h: clamp(112px, 15dvh, 168px);
+    --tree-h: min(88vmin, 48dvh, calc(100dvh - var(--top-h) - var(--ring-h) - var(--bottom-h) - 16px));
+  }
+}
+
+.bottom-scrim {
+  height: calc(var(--bottom-h) + 6px);
+  background: linear-gradient(180deg, rgba(5,3,20,0) 0%, rgba(5,3,20,0.34) 36%, rgba(5,3,20,0.64) 100%);
+}
+.bottom-scrim::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,222,160,0.5), transparent);
+}
+
+/* Height-aware font caps so zones stay separated on short/wide screens */
+.timer-label { font-size: min(clamp(0.72rem, 3vw, 0.85rem), 2.2vh); }
+.timer-num { font-size: min(clamp(2rem, 9vw, 2.5rem), 4.6vh); }
+.timer-suffix { font-size: min(clamp(0.78rem, 3.4vw, 0.95rem), 1.9vh); }
+.timer-clock-num { font-size: min(clamp(0.95rem, 4vw, 1.15rem), 2.4vh); }
+.timer-clock-unit { font-size: min(clamp(0.6rem, 2.6vw, 0.72rem), 1.6vh); }
+.name-text { font-size: min(clamp(1.7rem, 7.4vw, 2.1rem), 4vh); }
+.name-heart { font-size: min(clamp(1.05rem, 4.4vw, 1.35rem), 2.6vh); }
+.sweet-message { font-size: min(clamp(0.85rem, 3.6vw, 1.05rem), 2.2vh); }
+.daily-quote { font-size: min(clamp(0.64rem, 2.9vw, 0.78rem), 1.8vh); }
+.milestone-text { font-size: min(clamp(0.6rem, 2.7vw, 0.72rem), 1.6vh); }
+.festive-line { font-size: min(clamp(0.76rem, 3.3vw, 0.95rem), 2vh); }
+
+:root {
+  --top-h: clamp(116px, 13vh, 124px);
+  --bottom-h: clamp(126px, 17.5vh, 170px);
+  --ring-h: clamp(112px, 15vh, 168px);
+  --tree-h: min(88vmin, 48vh, calc(100vh - var(--top-h) - var(--ring-h) - var(--bottom-h) - 16px));
+}
+@supports (height: 100dvh) {
+  :root {
+    --top-h: clamp(116px, 13dvh, 124px);
+    --bottom-h: clamp(126px, 17.5dvh, 170px);
+    --ring-h: clamp(112px, 15dvh, 168px);
+    --tree-h: min(88vmin, 48dvh, calc(100dvh - var(--top-h) - var(--ring-h) - var(--bottom-h) - 16px));
+  }
+}
+
+/* Reserve enough caption space so text never overlaps the tree */
+:root {
+  --bottom-h: clamp(126px, 20vh, 176px);
+  --tree-h: min(88vmin, 48vh, calc(100vh - var(--top-h) - var(--ring-h) - var(--bottom-h) - 16px));
+}
+@supports (height: 100dvh) {
+  :root {
+    --bottom-h: clamp(126px, 20dvh, 176px);
+    --tree-h: min(88vmin, 48dvh, calc(100dvh - var(--top-h) - var(--ring-h) - var(--bottom-h) - 16px));
+  }
+}
+
+/* ===== LUXE THEME (champagne gold on midnight) ===== */
+.timer-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: rgba(232, 201, 138, 0.86);
+  text-shadow: none;
+  margin-bottom: 0.35rem;
+  font-weight: 400;
+}
+.timer-days { gap: 0.1rem; }
+.timer-unit { margin: 0 0.4rem; }
+.timer-num {
+  font-size: min(clamp(2.1rem, 9.5vw, 2.7rem), 4.8vh);
+  font-weight: 500;
+  background: linear-gradient(180deg, #FFFBF0 0%, #F4DFB2 55%, #D8B777 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 16px rgba(232, 201, 138, 0.35));
+  letter-spacing: 0.02em;
+}
+.timer-suffix {
+  font-size: min(clamp(0.78rem, 3.2vw, 0.9rem), 1.9vh);
+  color: rgba(245, 241, 232, 0.78);
+  text-shadow: none;
+  letter-spacing: 0.12em;
+}
+.timer-clock {
+  margin-top: 0.5rem;
+  color: rgba(245, 241, 232, 0.88);
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+  gap: 0;
+}
+.timer-clock-num {
+  font-size: min(clamp(0.95rem, 3.8vw, 1.05rem), 2.2vh);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+.timer-clock-unit {
+  font-size: min(clamp(0.58rem, 2.4vw, 0.66rem), 1.5vh);
+  opacity: 0.55;
+  margin: 0 0.5em 0 0.12em;
+}
+
+.caption-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+.caption-ornament i {
+  display: block;
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232, 201, 138, 0.55));
+}
+.caption-ornament i:last-child {
+  transform: scaleX(-1);
+}
+.caption-ornament b {
+  display: block;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: #E8C98A;
+  opacity: 0.9;
+  box-shadow: 0 0 10px rgba(232, 201, 138, 0.65);
+}
+
+.name-text {
+  font-size: min(clamp(1.75rem, 7.2vw, 2.15rem), 4vh);
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #FFF8E9 0%, #F1D9A8 55%, #D6B270 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 14px rgba(232, 201, 138, 0.25));
+}
+.name-heart {
+  font-size: 0;
+  line-height: 0;
+  display: inline-flex;
+  align-items: center;
+  filter: drop-shadow(0 0 8px rgba(231, 163, 180, 0.55));
+}
+.name-heart svg {
+  width: clamp(16px, 4.2vw, 20px);
+  height: auto;
+  animation: pulse-heart 2.2s ease-in-out infinite;
+}
+
+.sweet-message {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: min(clamp(0.82rem, 3.3vw, 0.92rem), 2.2vh);
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  color: rgba(245, 241, 232, 0.8);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  margin-top: 0.5rem;
+}
+.daily-quote, .daily-quote-btn {
+  font-size: min(clamp(0.62rem, 2.7vw, 0.7rem), 1.7vh);
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  color: rgba(232, 201, 138, 0.66);
+  text-shadow: none;
+  margin-top: 0.55rem;
+}
+.milestone { margin-top: 0.45rem; }
+.milestone-text {
+  font-size: min(clamp(0.58rem, 2.5vw, 0.64rem), 1.5vh);
+  letter-spacing: 0.18em;
+  color: rgba(245, 241, 232, 0.5);
+  text-shadow: none;
+}
+.milestone-text b { color: #EBD2A0; font-weight: 500; }
+.milestone-bar {
+  width: clamp(104px, 30vw, 160px);
+  height: 1.5px;
+  margin-top: 0.35rem;
+  background: rgba(245, 241, 232, 0.14);
+}
+.milestone-fill {
+  background: linear-gradient(90deg, rgba(232, 201, 138, 0.35), #F2D9A6);
+  box-shadow: none;
+}
+
+.festive-line {
+  font-size: min(clamp(0.64rem, 2.8vw, 0.72rem), 1.7vh);
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+  font-weight: 400;
+  color: #E8C98A;
+  text-shadow: 0 0 14px rgba(232, 201, 138, 0.35);
+  margin-bottom: 0.2rem;
+}
+
+.bottom-scrim {
+  background: linear-gradient(180deg, rgba(4, 6, 16, 0) 0%, rgba(4, 6, 16, 0.42) 45%, rgba(4, 6, 16, 0.78) 100%);
+}
+.bottom-scrim::before {
+  background: linear-gradient(90deg, transparent, rgba(232, 201, 138, 0.35), transparent);
+}
+
+/* Refined glass icon buttons */
+.glass-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 241, 232, 0.06);
+  border: 1px solid rgba(232, 201, 138, 0.32);
+  color: #E8C98A;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+.glass-btn:hover {
+  background: rgba(232, 201, 138, 0.14);
+  border-color: rgba(232, 201, 138, 0.6);
+  box-shadow: 0 8px 26px rgba(232, 201, 138, 0.22);
+}
+.glass-btn:active { transform: scale(0.94); }
+.glass-btn svg { display: block; }
+.icon-spin { animation: spin 5s linear infinite; }
+
+/* Vignette */
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, transparent 46%, rgba(3, 5, 14, 0.55) 100%);
+}
+
+/* Greeting (luxe) */
+.xmas-greeting-main {
+  font-size: clamp(2.6rem, 12vw, 4.6rem);
+  line-height: 1.15;
+  background: linear-gradient(180deg, #FFFBF0 0%, #F4DFB2 50%, #E7A3B4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 18px rgba(232, 201, 138, 0.55)) drop-shadow(0 0 44px rgba(231, 163, 180, 0.35));
+  letter-spacing: 0.1em;
+}
+.xmas-greeting-sub {
+  margin-top: 0.7rem;
+  font-size: clamp(0.72rem, 3.2vw, 0.86rem);
+  letter-spacing: 0.52em;
+  text-indent: 0.52em;
+  color: rgba(232, 201, 138, 0.85);
+  text-shadow: none;
+}
+
+/* Final zone tuning after luxe typography */
+:root {
+  --top-h: clamp(124px, 14vh, 132px);
+  --bottom-h: clamp(150px, 23vh, 210px);
+  --tree-h: min(88vmin, 48vh, calc(100vh - var(--top-h) - var(--ring-h) - var(--bottom-h) - 16px));
+}
+@supports (height: 100dvh) {
+  :root {
+    --top-h: clamp(124px, 14dvh, 132px);
+    --bottom-h: clamp(150px, 23dvh, 210px);
+    --tree-h: min(88vmin, 48dvh, calc(100dvh - var(--top-h) - var(--ring-h) - var(--bottom-h) - 16px));
+  }
+}
+
+
 

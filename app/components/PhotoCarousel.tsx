@@ -18,12 +18,12 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
     position: 'absolute',
     left: 0,
     top: 0,
-    width: 'clamp(84px, 11vmin, 126px)',
-    height: 'clamp(96px, 13vmin, 148px)',
-    padding: '6px 6px 20px',
-    borderRadius: '6px',
-    background: '#fffdf8',
-    border: '2px solid rgba(255,255,255,0.95)',
+    width: 'clamp(84px, 9.5vmin, 112px)',
+    height: 'clamp(96px, 11.5vmin, 124px)',
+    padding: '5px 5px 16px',
+    borderRadius: '4px',
+    background: '#FBF8F1',
+    border: '1px solid rgba(255,255,255,0.85)',
     transition: 'transform 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease',
     backfaceVisibility: 'hidden',
     cursor: 'pointer',
@@ -32,20 +32,20 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
   }
 
   const cardTransform = (angle: number, tilt: number, isHovered: boolean) =>
-    `translate(-50%, -50%) rotateY(${angle}deg) translateZ(${isHovered ? 'calc(var(--ring, 200px) + 40px)' : 'var(--ring, 200px)'}) rotate(${tilt}deg) scale(${isHovered ? 1.4 : 1})`
+    `translate(-50%, -50%) rotateY(${angle}deg) translateZ(${isHovered ? 'calc(var(--ring, 200px) + 22px)' : 'var(--ring, 200px)'}) rotate(${tilt}deg) scale(${isHovered ? 1.22 : 1})`
 
   const cardShadow = (isHovered: boolean) =>
     isHovered
-      ? '0 14px 44px rgba(0,0,0,0.55), 0 0 34px rgba(255,105,180,0.7)'
-      : '0 10px 26px rgba(0,0,0,0.5), 0 0 18px rgba(255,105,180,0.45)'
+      ? '0 16px 40px rgba(0,0,0,0.6), 0 0 26px rgba(232,201,138,0.4)'
+      : '0 10px 24px rgba(0,0,0,0.5), 0 0 14px rgba(232,201,138,0.22)'
 
   return (
     <>
       <div
         className="absolute left-0 right-0"
         style={{
-          top: '142px',
-          bottom: 'calc(var(--tree-h, 62vh) + 1%)',
+          top: 'var(--top-h, 104px)',
+          bottom: 'calc(var(--tree-h, min(88vmin, 48vh)) + var(--bottom-h, 100px) + 6px)',
           zIndex: 5,
           perspective: '900px',
           display: 'flex',

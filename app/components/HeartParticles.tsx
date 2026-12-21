@@ -22,7 +22,7 @@ interface Ripple {
   y: number
 }
 
-const HEART_COLORS = ['#FF8BB0', '#FF69B4', '#FF4D8D', '#FFE0A3'] as const
+const HEART_COLORS = ['#F0B6C5', '#E7A3B4', '#F2D9A6', '#E8C98A'] as const
 
 export function HeartParticles() {
   const [hearts, setHearts] = useState<HeartItem[]>([])

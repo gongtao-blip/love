@@ -114,17 +114,15 @@ export function PhotoUpload({ onPhotosAdded }: PhotoUploadProps) {
   return (
     <>
       <button
+        type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 w-14 h-14 rounded-full flex items-center justify-center text-2xl text-white"
-        style={{
-          zIndex: 200,
-          background: 'linear-gradient(135deg, #FF69B4, #FF1493)',
-          boxShadow: '0 4px 20px rgba(255, 20, 147, 0.4)',
-          border: 'none',
-        }}
+        className="glass-btn fixed bottom-6 right-6"
+        style={{ zIndex: 200, width: 50, height: 50 }}
         aria-label="Upload photos"
       >
-        +
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
       </button>
 
       {isOpen && (

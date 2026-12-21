@@ -145,10 +145,11 @@ export function CherryBlossomTree() {
 
   return (
     <div
-      className="absolute left-1/2 bottom-[1%] -translate-x-1/2 cursor-pointer"
+      className="absolute left-1/2 -translate-x-1/2 cursor-pointer"
       style={{
-        width: 'var(--tree-h, min(84vmin, 60vh))',
-        height: 'var(--tree-h, min(84vmin, 60vh))',
+        bottom: 'calc(var(--bottom-h, 100px) + 6px)',
+        width: 'var(--tree-h, min(88vmin, 48vh))',
+        height: 'var(--tree-h, min(88vmin, 48vh))',
         zIndex: 10,
       }}
       onClick={handleTreeClick}
