@@ -2,49 +2,50 @@
 
 import { useEffect, useRef } from 'react'
 
-type RGB = readonly [number, number, number]
 type BurstKind = 'peony' | 'willow' | 'ring' | 'heart' | 'finale'
 
-interface Particle {
+interface Spark {
   x: number
   y: number
+  px: number
+  py: number
   vx: number
   vy: number
   life: number
   maxLife: number
-  color: RGB
+  hue: number
+  sat: number
+  light: number
   size: number
   gravity: number
   drag: number
   twinkle: boolean
 }
 
+interface Flash {
+  x: number
+  y: number
+  hue: number
+  life: number
+  maxLife: number
+  maxR: number
+}
+
 interface Rocket {
   x: number
   y: number
+  px: number
+  py: number
   tx: number
   ty: number
   vx: number
   vy: number
   kind: BurstKind
-  color: RGB
+  hue: number
 }
-
-const PALETTE: readonly RGB[] = [
-  [255, 105, 180],
-  [255, 158, 196],
-  [255, 233, 168],
-  [255, 215, 100],
-  [201, 160, 255],
-  [255, 255, 255],
-]
 
 function rand(a: number, b: number): number {
   return a + Math.random() * (b - a)
-}
-
-function pick(arr: readonly RGB[]): RGB {
-  return arr[(Math.random() * arr.length) | 0]
 }
 
 export function Fireworks() {
@@ -73,7 +74,8 @@ export function Fireworks() {
     resize()
     window.addEventListener('resize', resize)
 
-    const particles: Particle[] = []
+    const sparks: Spark[] = []
+    const flashes: Flash[] = []
     const rockets: Rocket[] = []
     let raf: number | null = null
     let mounted = true
@@ -107,7 +109,7 @@ export function Fireworks() {
       osc.frequency.setValueAtTime(300, t)
       osc.frequency.exponentialRampToValueAtTime(1200, t + 0.5)
       g.gain.setValueAtTime(0.0001, t)
-      g.gain.exponentialRampToValueAtTime(0.028, t + 0.08)
+      g.gain.exponentialRampToValueAtTime(0.026, t + 0.08)
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55)
       osc.connect(g)
       g.connect(ac.destination)
@@ -153,7 +155,7 @@ export function Fireworks() {
         co.type = 'triangle'
         co.frequency.value = 1100 + Math.random() * 1900
         cg.gain.setValueAtTime(0.0001, ct)
-        cg.gain.exponentialRampToValueAtTime(0.026, ct + 0.005)
+        cg.gain.exponentialRampToValueAtTime(0.024, ct + 0.005)
         cg.gain.exponentialRampToValueAtTime(0.0001, ct + 0.06)
         co.connect(cg)
         cg.connect(ac.destination)
@@ -162,26 +164,34 @@ export function Fireworks() {
       }
     }
 
-    const push = (
+    const scale = () => Math.max(0.55, Math.min(W, H) / 600)
+
+    const addSpark = (
       x: number,
       y: number,
       vx: number,
       vy: number,
-      color: RGB,
+      hue: number,
+      sat: number,
+      light: number,
       maxLife: number,
       size: number,
       gravity: number,
       drag: number,
       twinkle = false
     ) => {
-      particles.push({
+      sparks.push({
         x,
         y,
+        px: x,
+        py: y,
         vx,
         vy,
         life: 0,
         maxLife,
-        color,
+        hue,
+        sat,
+        light,
         size,
         gravity,
         drag,
@@ -189,126 +199,232 @@ export function Fireworks() {
       })
     }
 
-    const explode = (x: number, y: number, kind: BurstKind, color: RGB) => {
-      // flash core
-      push(x, y, 0, 0, [255, 255, 255], 12, 26, 0, 1, false)
-      push(x, y, 0, 0, color, 16, 44, 0, 1, false)
+    const explode = (x: number, y: number, kind: BurstKind, hue: number) => {
+      const S = scale()
+      flashes.push({
+        x,
+        y,
+        hue,
+        life: 0,
+        maxLife: kind === 'finale' ? 12 : 9,
+        maxR: (kind === 'finale' ? 150 : 86) * S,
+      })
 
       if (kind === 'peony' || kind === 'finale') {
-        const n = kind === 'finale' ? 150 : 112
+        const n = kind === 'finale' ? 170 : 112
         for (let i = 0; i < n; i++) {
-          const a = (Math.PI * 2 * i) / n + rand(-0.04, 0.04)
-          const sp = rand(2.4, 4.6)
-          const c = Math.random() < 0.22 ? pick(PALETTE) : color
-          push(
+          const a = (Math.PI * 2 * i) / n + rand(-0.035, 0.035)
+          const sp = rand(0.72, 1.05) * (kind === 'finale' ? 5.8 : 5.4) * S
+          const roll = Math.random()
+          const h = roll < 0.14 ? 44 : hue + rand(-10, 10)
+          addSpark(
             x,
             y,
             Math.cos(a) * sp,
             Math.sin(a) * sp,
-            c,
-            rand(46, 74),
-            rand(1.1, 2.2),
-            0.035,
-            0.965,
-            Math.random() < 0.35
+            h,
+            100,
+            roll < 0.14 ? 64 : rand(58, 70),
+            rand(46, 78),
+            rand(1.1, 2.0),
+            0.03,
+            0.962,
+            Math.random() < 0.3
           )
         }
-        for (let i = 0; i < 26; i++) {
+        for (let i = 0; i < 30; i++) {
           const a = Math.random() * Math.PI * 2
-          const sp = rand(0.4, 1.6)
-          push(x, y, Math.cos(a) * sp, Math.sin(a) * sp, [255, 255, 255], rand(50, 90), rand(0.8, 1.4), 0.02, 0.98, true)
+          const sp = rand(0.25, 0.62) * 5.2 * S
+          addSpark(
+            x,
+            y,
+            Math.cos(a) * sp,
+            Math.sin(a) * sp,
+            46,
+            90,
+            78,
+            rand(40, 66),
+            rand(0.9, 1.5),
+            0.02,
+            0.97,
+            Math.random() < 0.5
+          )
         }
         if (kind === 'finale') {
-          for (let i = 0; i < 72; i++) {
-            const a = (Math.PI * 2 * i) / 72
-            push(x, y, Math.cos(a) * 3.6, Math.sin(a) * 3.6 * 0.66, pick(PALETTE), rand(50, 70), 1.6, 0.03, 0.96, false)
+          for (let i = 0; i < 84; i++) {
+            const a = (Math.PI * 2 * i) / 84
+            addSpark(
+              x,
+              y,
+              Math.cos(a) * 5.0 * S,
+              Math.sin(a) * 5.0 * S * 0.7,
+              48,
+              100,
+              66,
+              rand(56, 80),
+              1.6,
+              0.028,
+              0.958,
+              true
+            )
+          }
+          for (let i = 0; i < 20; i++) {
+            const a = Math.random() * Math.PI * 2
+            const sp = rand(1.0, 2.6) * S
+            addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 44, 95, 72, rand(80, 120), 1.2, 0.05, 0.985, true)
           }
         }
       } else if (kind === 'willow') {
         for (let i = 0; i < 92; i++) {
           const a = (Math.PI * 2 * i) / 92 + rand(-0.05, 0.05)
-          const sp = rand(1.4, 3.0)
-          const c: RGB = Math.random() < 0.4 ? [255, 215, 120] : color
-          push(
+          const sp = rand(0.5, 1.0) * 4.6 * S
+          const h = i % 3 === 0 ? 44 : hue
+          addSpark(
             x,
             y,
             Math.cos(a) * sp,
-            Math.sin(a) * sp - 0.4,
-            c,
-            rand(88, 132),
-            rand(1.0, 1.9),
-            0.05,
-            0.982,
-            Math.random() < 0.3
+            Math.sin(a) * sp - 0.3 * S,
+            h,
+            100,
+            66,
+            rand(92, 140),
+            rand(1.0, 1.7),
+            0.052,
+            0.981,
+            Math.random() < 0.35
           )
         }
       } else if (kind === 'ring') {
-        for (let i = 0; i < 76; i++) {
-          const a = (Math.PI * 2 * i) / 76
-          const sp = 3.8 + rand(-0.18, 0.18)
-          push(x, y, Math.cos(a) * sp, Math.sin(a) * sp * 0.68, i % 6 === 0 ? [255, 255, 255] : color, rand(50, 66), rand(1.3, 2.1), 0.03, 0.955, true)
+        for (let i = 0; i < 84; i++) {
+          const a = (Math.PI * 2 * i) / 84
+          const sp = (4.9 + rand(-0.12, 0.12)) * S
+          const h = i % 6 === 0 ? 48 : hue
+          addSpark(
+            x,
+            y,
+            Math.cos(a) * sp,
+            Math.sin(a) * sp * 0.68,
+            h,
+            100,
+            i % 6 === 0 ? 72 : 64,
+            rand(50, 68),
+            rand(1.3, 1.9),
+            0.028,
+            0.953,
+            true
+          )
         }
-        for (let i = 0; i < 22; i++) {
+        for (let i = 0; i < 26; i++) {
           const a = Math.random() * Math.PI * 2
-          const sp = rand(0.3, 1.2)
-          push(x, y, Math.cos(a) * sp, Math.sin(a) * sp, [255, 255, 255], rand(40, 80), 1.0, 0.015, 0.98, true)
+          const sp = rand(0.3, 1.3) * S
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 48, 60, 85, rand(40, 80), 1.0, 0.015, 0.98, true)
         }
       } else {
-        // heart shape firework
-        for (let i = 0; i < 96; i++) {
-          const t = (Math.PI * 2 * i) / 96
+        // heart-shaped firework
+        const k = Math.min(W, H) * 0.00055
+        for (let i = 0; i < 120; i++) {
+          const t = (Math.PI * 2 * i) / 120
           const hx = 16 * Math.pow(Math.sin(t), 3)
-          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
-          const k = 0.235 * rand(0.94, 1.06)
-          const c: RGB = i % 9 === 0 ? [255, 255, 255] : i % 7 === 0 ? [255, 215, 100] : color
-          push(x, y, hx * k, hy * k, c, rand(62, 88), rand(1.4, 2.3), 0.025, 0.958, Math.random() < 0.4)
+          const hy = -(
+            13 * Math.cos(t) -
+            5 * Math.cos(2 * t) -
+            2 * Math.cos(3 * t) -
+            Math.cos(4 * t)
+          )
+          const jitter = rand(0.95, 1.05)
+          const isGold = i % 11 === 0
+          const isWhite = i % 7 === 0 && !isGold
+          addSpark(
+            x,
+            y,
+            hx * k * jitter,
+            hy * k * jitter,
+            isGold ? 48 : hue,
+            isWhite ? 0 : 100,
+            isGold ? 70 : 66,
+            rand(66, 96),
+            rand(1.5, 2.3),
+            0.018,
+            0.958,
+            Math.random() < 0.4
+          )
         }
-        for (let i = 0; i < 30; i++) {
+        for (let i = 0; i < 34; i++) {
           const a = Math.random() * Math.PI * 2
-          const sp = rand(0.3, 1.5)
-          push(x, y, Math.cos(a) * sp, Math.sin(a) * sp, pick(PALETTE), rand(50, 90), rand(0.9, 1.5), 0.02, 0.98, true)
+          const sp = rand(0.3, 1.4) * S
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 340, 100, 78, rand(50, 90), rand(0.9, 1.5), 0.018, 0.98, true)
         }
       }
     }
 
-    const spawnRocket = (tx: number, ty: number, kind: BurstKind, color: RGB) => {
-      const sx = tx + rand(-W * 0.15, W * 0.15)
+    const spawnRocket = (tx: number, ty: number, kind: BurstKind, hue: number) => {
+      const sx = tx + rand(-W * 0.12, W * 0.12)
       const sy = H + 8
-      const frames = rand(40, 52)
+      const frames = rand(46, 58)
       rockets.push({
         x: sx,
         y: sy,
+        px: sx,
+        py: sy,
         tx,
         ty,
         vx: (tx - sx) / frames,
         vy: (ty - sy) / frames,
         kind,
-        color,
+        hue,
       })
       if (audioCtx) playWhoosh(audioCtx)
     }
 
     const loop = () => {
       if (!mounted) return
-      // fade previous frame (keeps trails soft on transparent canvas)
+      // soft trail fade on the transparent overlay canvas
       ctx.globalCompositeOperation = 'destination-out'
-      ctx.fillStyle = 'rgba(0,0,0,0.2)'
+      ctx.fillStyle = 'rgba(0,0,0,0.17)'
       ctx.fillRect(0, 0, W, H)
       ctx.globalCompositeOperation = 'lighter'
+      ctx.lineCap = 'round'
 
+      // rockets
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i]
+        r.px = r.x
+        r.py = r.y
         r.x += r.vx
         r.y += r.vy
-        // trail sparks
-        push(r.x, r.y, rand(-0.4, 0.4), rand(0.1, 0.9), [255, 224, 180], rand(12, 20), rand(0.9, 1.6), 0.01, 0.94)
-        // bright rocket head
-        ctx.fillStyle = 'rgba(255,246,226,0.95)'
+        addSpark(
+          r.x + rand(-1.2, 1.2),
+          r.y,
+          rand(-0.25, 0.25),
+          rand(0.2, 0.8),
+          44,
+          80,
+          76,
+          rand(10, 18),
+          rand(0.9, 1.4),
+          0.008,
+          0.95
+        )
+        const g = ctx.createLinearGradient(r.px, r.py, r.x, r.y)
+        g.addColorStop(0, 'rgba(255,200,150,0)')
+        g.addColorStop(1, 'rgba(255,240,210,0.95)')
+        ctx.strokeStyle = g
+        ctx.lineWidth = 2
         ctx.beginPath()
-        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2)
+        ctx.moveTo(r.px, r.py)
+        ctx.lineTo(r.x, r.y)
+        ctx.stroke()
+        ctx.fillStyle = 'rgba(255,220,170,0.28)'
+        ctx.beginPath()
+        ctx.arc(r.x, r.y, 5.5, 0, Math.PI * 2)
         ctx.fill()
+        ctx.fillStyle = 'rgba(255,250,235,0.95)'
+        ctx.beginPath()
+        ctx.arc(r.x, r.y, 1.9, 0, Math.PI * 2)
+        ctx.fill()
+
         if (r.y <= r.ty) {
-          explode(r.tx, r.ty, r.kind, r.color)
+          explode(r.tx, r.ty, r.kind, r.hue)
           if (audioCtx) {
             if (audioCtx.state === 'suspended') void audioCtx.resume()
             playBoom(audioCtx, r.kind === 'finale')
@@ -317,28 +433,64 @@ export function Fireworks() {
         }
       }
 
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i]
-        p.x += p.vx
-        p.y += p.vy
-        p.vy += p.gravity
-        p.vx *= p.drag
-        p.vy *= p.drag
-        p.life += 1
-        const remain = 1 - p.life / p.maxLife
-        if (remain <= 0) {
-          particles.splice(i, 1)
+      // flash cores
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const f = flashes[i]
+        f.life += 1
+        const p = f.life / f.maxLife
+        if (p >= 1) {
+          flashes.splice(i, 1)
           continue
         }
-        let alpha = remain * remain
-        if (p.twinkle) alpha *= 0.65 + 0.35 * Math.sin(p.life * 0.7 + i)
-        ctx.fillStyle = `rgba(${p.color[0]},${p.color[1]},${p.color[2]},${Math.max(0, alpha)})`
+        const r = f.maxR * (0.25 + 0.75 * p)
+        const alpha = (1 - p) * (1 - p) * 0.55
+        const grd = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r)
+        grd.addColorStop(0, `hsla(${f.hue},100%,88%,${alpha})`)
+        grd.addColorStop(0.45, `hsla(${f.hue},100%,72%,${alpha * 0.4})`)
+        grd.addColorStop(1, `hsla(${f.hue},100%,60%,0)`)
+        ctx.fillStyle = grd
         ctx.beginPath()
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
+        ctx.arc(f.x, f.y, r, 0, Math.PI * 2)
         ctx.fill()
       }
 
-      if (rockets.length > 0 || particles.length > 0) {
+      // sparks (glow pass + bright core pass, drawn as streaks)
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i]
+        s.px = s.x
+        s.py = s.y
+        s.x += s.vx
+        s.y += s.vy
+        s.vy += s.gravity
+        s.vx *= s.drag
+        s.vy *= s.drag
+        s.life += 1
+        const remain = 1 - s.life / s.maxLife
+        if (remain <= 0) {
+          sparks.splice(i, 1)
+          continue
+        }
+        let alpha = Math.pow(remain, 1.5)
+        if (s.twinkle) alpha *= 0.55 + 0.45 * Math.abs(Math.sin(s.life * 0.55 + i))
+        if (alpha <= 0.01) continue
+
+        ctx.strokeStyle = `hsla(${s.hue},${s.sat}%,${Math.min(90, s.light + 12)}%,${alpha * 0.22})`
+        ctx.lineWidth = s.size * 3.2
+        ctx.beginPath()
+        ctx.moveTo(s.px, s.py)
+        ctx.lineTo(s.x, s.y)
+        ctx.stroke()
+
+        const lightCore = Math.min(96, s.light + 18 + remain * 12)
+        ctx.strokeStyle = `hsla(${s.hue},${s.sat}%,${lightCore}%,${alpha})`
+        ctx.lineWidth = s.size
+        ctx.beginPath()
+        ctx.moveTo(s.px, s.py)
+        ctx.lineTo(s.x, s.y)
+        ctx.stroke()
+      }
+
+      if (rockets.length > 0 || sparks.length > 0 || flashes.length > 0) {
         raf = requestAnimationFrame(loop)
       } else {
         raf = null
@@ -357,24 +509,21 @@ export function Fireworks() {
       ensureAudio()
       const w = W
       const h = H
-      spawnRocket(w * 0.24, h * 0.3, 'peony', PALETTE[0])
-      spawnRocket(w * 0.76, h * 0.24, 'peony', PALETTE[2])
+      spawnRocket(w * 0.24, h * 0.3, 'peony', 332)
+      spawnRocket(w * 0.76, h * 0.24, 'peony', 268)
       ensureLoop()
       const schedule: readonly (readonly [number, () => void])[] = [
-        [340, () => spawnRocket(w * 0.5, h * 0.3, 'ring', PALETTE[4])],
-        [700, () => spawnRocket(w * 0.33, h * 0.4, 'willow', PALETTE[1])],
-        [1000, () => spawnRocket(w * 0.67, h * 0.38, 'willow', PALETTE[3])],
-        [1380, () => spawnRocket(w * 0.5, h * 0.44, 'heart', PALETTE[0])],
-        [1780, () => spawnRocket(w * 0.5, h * 0.27, 'finale', PALETTE[0])],
+        [620, () => spawnRocket(w * 0.5, h * 0.3, 'ring', 44)],
+        [980, () => spawnRocket(w * 0.32, h * 0.4, 'willow', 344)],
+        [1240, () => spawnRocket(w * 0.68, h * 0.38, 'willow', 46)],
+        [1620, () => spawnRocket(w * 0.5, h * 0.44, 'heart', 332)],
+        [2080, () => spawnRocket(w * 0.5, h * 0.27, 'finale', 332)],
       ]
-      schedule.forEach(([delay, fn], idx) => {
+      schedule.forEach(([delay, fn]) => {
         const id = window.setTimeout(() => {
           if (!mounted) return
           fn()
           ensureLoop()
-          if (idx === schedule.length - 1) {
-            // nothing else
-          }
         }, delay)
         timers.push(id)
       })
