@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type BurstKind = 'peony' | 'willow' | 'ring' | 'heart' | 'finale'
 
@@ -51,6 +51,14 @@ function rand(a: number, b: number): number {
 export function Fireworks() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const launchRef = useRef<(() => void) | null>(null)
+  const [greetShow, setGreetShow] = useState(false)
+  const greetTimers = useRef<number[]>([])
+
+  useEffect(() => {
+    return () => {
+      greetTimers.current.forEach(t => window.clearTimeout(t))
+    }
+  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -550,6 +558,12 @@ export function Fireworks() {
         onClick={e => {
           e.stopPropagation()
           launchRef.current?.()
+          greetTimers.current.forEach(t => window.clearTimeout(t))
+          setGreetShow(false)
+          greetTimers.current = [
+            window.setTimeout(() => setGreetShow(true), 3000),
+            window.setTimeout(() => setGreetShow(false), 9800),
+          ]
         }}
         className="fixed bottom-6 left-6 w-14 h-14 rounded-full flex items-center justify-center text-2xl"
         style={{
@@ -563,6 +577,17 @@ export function Fireworks() {
       >
         🎆
       </button>
+      {greetShow && (
+        <div
+          className="fixed inset-0 flex items-center justify-center pointer-events-none"
+          style={{ zIndex: 160 }}
+        >
+          <div className="xmas-greeting">
+            <p className="font-hand xmas-greeting-main">宝宝 圣诞快乐</p>
+            <p className="xmas-greeting-sub">🎄 Merry Christmas 🎁</p>
+          </div>
+        </div>
+      )}
     </>
   )
 }

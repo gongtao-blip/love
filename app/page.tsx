@@ -19,11 +19,18 @@ import { LoveLetter } from './components/LoveLetter'
 import { Milestone } from './components/Milestone'
 import { Fireworks } from './components/Fireworks'
 import { PetalBurst } from './components/PetalBurst'
+import { ChristmasTree } from './components/ChristmasTree'
+import { Snowfall } from './components/Snowfall'
+import { LoveToast } from './components/LoveToast'
+import { isChristmasSeason } from '@/lib/season'
+
+const XMAS_PALETTE = ['#FFD166', '#FF5C6C', '#FFFFFF', '#7FE3FF', '#FF9ABD'] as const
 
 export default function Home() {
   const [photos, setPhotos] = useState<readonly string[]>([...getDemoPhotos()])
   const [loaded, setLoaded] = useState(false)
   const [quote, setQuote] = useState('')
+  const [xmas] = useState(() => isChristmasSeason())
 
   useEffect(() => {
     const timer = setTimeout(() => setLoaded(true), 100)
@@ -84,10 +91,13 @@ export default function Home() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.5, duration: 0.8, ease: 'easeOut' }}
           >
-            <CherryBlossomTree />
+            {xmas ? <ChristmasTree /> : <CherryBlossomTree />}
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Bottom scrim for text readability */}
+      <div className="bottom-scrim" />
 
       {/* Names Display - below tree */}
       <AnimatePresence>
@@ -99,7 +109,7 @@ export default function Home() {
             className="absolute left-1/2 -translate-x-1/2"
             style={{ bottom: '2%', zIndex: 30 }}
           >
-            <NamesDisplay partner1={CONFIG.partner1} partner2={CONFIG.partner2} message={CONFIG.sweetMessage} quote={quote} onQuoteClick={handleNextQuote} />
+            <NamesDisplay partner1={CONFIG.partner1} partner2={CONFIG.partner2} message={CONFIG.sweetMessage} quote={quote} onQuoteClick={handleNextQuote} festive={xmas ? 'Merry Christmas 🎄' : undefined} />
             <Milestone anniversaries={CONFIG.anniversaries} startDate={CONFIG.startDate} />
           </motion.div>
         )}
@@ -128,14 +138,14 @@ export default function Home() {
             animate={{ opacity: 1 }}
             transition={{ delay: 2, duration: 1 }}
           >
-            <SakuraPetals />
+            {xmas ? <Snowfall /> : <SakuraPetals />}
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Heart Particles */}
       {loaded && <HeartParticles />}
-      {loaded && <PetalBurst />}
+      {loaded && <PetalBurst palette={xmas ? XMAS_PALETTE : undefined} />}
 
       {/* Music Control */}
       <MusicControl musicUrl={CONFIG.musicUrl} />
@@ -151,6 +161,9 @@ export default function Home() {
 
       {/* Fireworks */}
       <Fireworks />
+
+      {/* Gift / star blessing toast */}
+      <LoveToast />
     </div>
   )
 }

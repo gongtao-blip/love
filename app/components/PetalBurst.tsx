@@ -19,12 +19,13 @@ interface BurstPetal {
 
 const COLORS = ['#FFB7C5', '#FFD1DC', '#FF8FB3', '#FF69B4', '#FFE0A3'] as const
 
-export function PetalBurst() {
+export function PetalBurst({ palette }: { palette?: readonly string[] }) {
   const [petals, setPetals] = useState<BurstPetal[]>([])
 
   useEffect(() => {
     let id = 0
     const handler = (e: Event) => {
+      const colors = palette && palette.length > 0 ? palette : COLORS
       const detail = (e as CustomEvent<{ x?: number; y?: number }>).detail ?? {}
       const cx = detail.x ?? window.innerWidth / 2
       const cy = detail.y ?? window.innerHeight / 2
@@ -41,7 +42,7 @@ export function PetalBurst() {
           rot: (Math.random() - 0.5) * 720,
           dur: 1.2 + Math.random() * 1.2,
           size: 9 + Math.random() * 15,
-          color: COLORS[id % COLORS.length],
+          color: colors[id % colors.length],
           blur: Math.random() < 0.3 ? 1.6 : 0,
           delay: Math.random() * 0.08,
         }
@@ -55,7 +56,7 @@ export function PetalBurst() {
 
     window.addEventListener('tree-burst', handler)
     return () => window.removeEventListener('tree-burst', handler)
-  }, [])
+  }, [palette])
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 60 }}>

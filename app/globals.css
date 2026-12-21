@@ -409,4 +409,102 @@ body {
   overflow: hidden;
 }
 
+/* Mobile-friendly compact typography */
+.timer-label { font-size: clamp(0.72rem, 3vw, 0.85rem); margin-bottom: 0.08rem; }
+.timer-num { font-size: clamp(2rem, 9vw, 2.5rem); }
+.timer-suffix { font-size: clamp(0.78rem, 3.4vw, 0.95rem); }
+.timer-clock { margin-top: 0.2rem; }
+.timer-clock-num { font-size: clamp(0.95rem, 4vw, 1.15rem); }
+.timer-clock-unit { font-size: clamp(0.6rem, 2.6vw, 0.72rem); }
+.name-text { font-size: clamp(1.7rem, 7.4vw, 2.1rem); }
+.name-heart { font-size: clamp(1.05rem, 4.4vw, 1.35rem); }
+.sweet-message { font-size: clamp(0.85rem, 3.6vw, 1.05rem); margin-top: 0.08rem; }
+.daily-quote { font-size: clamp(0.64rem, 2.9vw, 0.78rem); margin-top: 0.14rem; letter-spacing: 0.1em; }
+.milestone { margin-top: 0.22rem; }
+.milestone-text { font-size: clamp(0.6rem, 2.7vw, 0.72rem); }
+.milestone-bar { width: clamp(104px, 34vw, 150px); height: 3px; margin-top: 0.2rem; }
+
+/* Bottom gradient scrim for readability */
+.bottom-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  pointer-events: none;
+  z-index: 25;
+  background: linear-gradient(180deg, rgba(5,3,20,0) 0%, rgba(5,3,20,0.28) 55%, rgba(5,3,20,0.58) 100%);
+}
+
+/* Christmas */
+.festive-line {
+  font-size: clamp(0.76rem, 3.3vw, 0.95rem);
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  font-weight: 600;
+  color: #FFE9A8;
+  text-shadow: 0 0 12px rgba(255, 210, 120, 0.7), 0 0 24px rgba(255, 180, 90, 0.35);
+  margin-bottom: 0.18rem;
+}
+
+.xmas-star { animation: star-glow 2.4s ease-in-out infinite; }
+@keyframes star-glow {
+  0%, 100% { opacity: 0.86; }
+  50% { opacity: 1; }
+}
+
+.xmas-light { animation: light-twinkle 2s ease-in-out infinite; }
+@keyframes light-twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* Christmas greeting after fireworks */
+.xmas-greeting {
+  text-align: center;
+  animation: greeting-in 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.xmas-greeting-main {
+  font-size: clamp(2.7rem, 12.5vw, 4.8rem);
+  line-height: 1.15;
+  background: linear-gradient(180deg, #FFFBE3 0%, #FFE08A 45%, #FF9ABD 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 16px rgba(255, 210, 120, 0.85)) drop-shadow(0 0 36px rgba(255, 120, 170, 0.55));
+  letter-spacing: 0.08em;
+}
+.xmas-greeting-sub {
+  margin-top: 0.45rem;
+  font-size: clamp(0.85rem, 4vw, 1.1rem);
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: #FFE9A8;
+  text-shadow: 0 0 12px rgba(255, 210, 120, 0.7);
+}
+@keyframes greeting-in {
+  0% { opacity: 0; transform: scale(0.5) translateY(14px); }
+  60% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Gift / star blessing toast */
+.love-toast {
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: rgba(12, 8, 34, 0.8);
+  border: 1px solid rgba(255, 210, 140, 0.55);
+  box-shadow: 0 8px 30px rgba(255, 120, 170, 0.35), 0 0 24px rgba(255, 210, 120, 0.25);
+  color: #FFE9A8;
+  font-size: clamp(1rem, 4.6vw, 1.3rem);
+  letter-spacing: 0.06em;
+  text-align: center;
+  max-width: 86vw;
+  animation: toast-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes toast-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.85); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 

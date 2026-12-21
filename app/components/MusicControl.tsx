@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { isChristmasSeason } from '@/lib/season'
 
 interface MusicControlProps {
   musicUrl: string
@@ -13,7 +14,7 @@ interface SynthController {
 }
 
 /** Gentle music-box style piano arpeggio synthesized with Web Audio (no external file needed) */
-function createSynth(): SynthController | null {
+function createSynth(seasonal = false): SynthController | null {
   const AudioCtor: typeof AudioContext | undefined =
     typeof window !== 'undefined'
       ? window.AudioContext ??
@@ -34,7 +35,7 @@ function createSynth(): SynthController | null {
     [196.0, 246.94, 293.66, 392.0],
   ]
   const pattern = [0, 1, 2, 3, 2, 1, 0, 2] as const
-  const beat = 0.42
+  const beat = seasonal ? 0.34 : 0.42
   let step = 0
   let timer: number | null = null
   let playing = false
@@ -66,9 +67,25 @@ function createSynth(): SynthController | null {
     osc2.stop(when + dur + 0.05)
   }
 
+  // Jingle Bells melody (music-box) for Christmas season
+  const xmasMelody: readonly number[] = [
+    329.63, 329.63, 329.63, 329.63, 329.63, 329.63, 329.63, 392.0, 261.63, 293.66, 329.63,
+    349.23, 349.23, 349.23, 349.23, 349.23, 329.63, 329.63, 329.63, 329.63,
+    329.63, 293.66, 293.66, 329.63, 293.66, 392.0,
+  ]
+  const xmasBass: readonly number[] = [130.81, 196.0, 174.61, 196.0]
+
   const tick = () => {
     if (!playing) return
     const now = ctx.currentTime + 0.05
+    if (seasonal) {
+      const freq = xmasMelody[step % xmasMelody.length]
+      playNote(freq, now, 1.15, 0.16)
+      if (step % 4 === 0) playNote(xmasBass[Math.floor(step / 8) % xmasBass.length], now, 2.0, 0.09)
+      if (step % 8 === 5) playNote(freq * 2, now, 0.9, 0.05)
+      step++
+      return
+    }
     const chord = chords[Math.floor(step / 8) % chords.length]
     const noteFreq = chord[pattern[step % pattern.length]]
     playNote(noteFreq, now, 1.5, 0.16)
@@ -133,7 +150,7 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
         // music file unavailable
       })
     } else {
-      if (!synthRef.current) synthRef.current = createSynth()
+      if (!synthRef.current) synthRef.current = createSynth(isChristmasSeason())
       synthRef.current?.play()
     }
     setIsPlaying(true)
@@ -150,7 +167,7 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
         })
       }
     } else {
-      if (!synthRef.current) synthRef.current = createSynth()
+      if (!synthRef.current) synthRef.current = createSynth(isChristmasSeason())
       if (isPlaying) synthRef.current?.pause()
       else synthRef.current?.play()
     }
