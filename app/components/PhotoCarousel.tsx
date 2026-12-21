@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import type { CSSProperties } from 'react'
 
 interface PhotoCarouselProps {
   photos: readonly string[]
@@ -12,27 +13,66 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
   const [selected, setSelected] = useState<string | null>(null)
   const [hovered, setHovered] = useState<number | null>(null)
   const count = photos.length > 0 ? photos.length : 8
-  const radius = 185
+
+  const cardBase: CSSProperties = {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: 'clamp(92px, 11vmin, 126px)',
+    height: 'clamp(108px, 13vmin, 148px)',
+    padding: '6px 6px 20px',
+    borderRadius: '6px',
+    background: '#fffdf8',
+    border: '2px solid rgba(255,255,255,0.95)',
+    transition: 'transform 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease',
+    backfaceVisibility: 'hidden',
+    cursor: 'pointer',
+    overflow: 'hidden',
+  }
+
+  const cardTransform = (angle: number, tilt: number, isHovered: boolean) =>
+    `translate(-50%, -50%) rotateY(${angle}deg) translateZ(${isHovered ? 'calc(var(--ring, 200px) + 46px)' : 'var(--ring, 200px)'}) rotate(${tilt}deg) scale(${isHovered ? 1.5 : 1})`
+
+  const cardShadow = (isHovered: boolean) =>
+    isHovered
+      ? '0 14px 44px rgba(0,0,0,0.55), 0 0 34px rgba(255,105,180,0.7)'
+      : '0 10px 26px rgba(0,0,0,0.5), 0 0 18px rgba(255,105,180,0.45)'
 
   return (
     <>
       <div
-        className="absolute left-1/2 -translate-x-1/2"
-        style={{
-          bottom: '30%',
-          zIndex: 5,
-          perspective: '900px',
-        }}
+        className="absolute inset-0"
+        style={{ zIndex: 5, perspective: '900px', perspectiveOrigin: '50% 24%' }}
       >
+        {/* Soft dark halo behind the ring so photos pop against sky & blossoms */}
         <div
-          className="relative"
+          className="absolute pointer-events-none"
           style={{
-            width: '320px',
-            height: '320px',
-            transformStyle: 'preserve-3d',
-            animation: 'rotate-carousel 36s linear infinite',
-            animationPlayState: hovered !== null ? 'paused' : 'running',
+            left: '50%',
+            top: '24%',
+            width: 'clamp(360px, 66vmin, 640px)',
+            height: 'clamp(360px, 66vmin, 640px)',
+            transform: 'translate(-50%, -50%)',
+            borderRadius: '50%',
+            background:
+              'radial-gradient(closest-side, rgba(5,3,20,0.55) 0%, rgba(5,3,20,0.32) 55%, transparent 78%)',
           }}
+        />
+
+        <div
+          style={
+            {
+              position: 'absolute',
+              left: '50%',
+              top: '24%',
+              width: 0,
+              height: 0,
+              transformStyle: 'preserve-3d',
+              animation: 'rotate-carousel 36s linear infinite',
+              animationPlayState: hovered !== null ? 'paused' : 'running',
+              '--ring': 'clamp(150px, 20vmin, 230px)',
+            } as CSSProperties
+          }
         >
           {photos.length === 0
             ? Array.from({ length: 8 }, (_, i) => {
@@ -44,23 +84,15 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
                     key={i}
                     onMouseEnter={() => setHovered(i)}
                     onMouseLeave={() => setHovered(null)}
-                    className="absolute left-1/2 top-1/2 flex flex-col items-center justify-center"
                     style={{
-                      width: '92px',
-                      height: '108px',
-                      marginLeft: '-46px',
-                      marginTop: '-54px',
-                      padding: '6px 6px 18px',
-                      borderRadius: '6px',
-                      background: 'rgba(255, 255, 255, 0.9)',
-                      boxShadow: isHovered
-                        ? '0 14px 40px rgba(255,105,180,0.65), 0 0 28px rgba(255,183,197,0.55)'
-                        : '0 6px 20px rgba(255,105,180,0.35), 0 0 14px rgba(255,183,197,0.3)',
-                      transform: `rotateY(${angle}deg) translateZ(${radius + (isHovered ? 46 : 0)}px) rotate(${tilt}deg) scale(${isHovered ? 1.5 : 1})`,
-                      opacity: isHovered ? 1 : 0.72,
-                      transition: 'transform 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease',
-                      cursor: 'pointer',
-                      backfaceVisibility: 'hidden',
+                      ...cardBase,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: cardShadow(isHovered),
+                      transform: cardTransform(angle, tilt, isHovered),
+                      opacity: isHovered ? 1 : 0.92,
                     }}
                   >
                     <span className="text-2xl">{PLACEHOLDER_ICONS[i % 2]}</span>
@@ -91,31 +123,24 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
                       e.stopPropagation()
                       setSelected(photo)
                     }}
-                    className="absolute left-1/2 top-1/2 cursor-pointer"
                     style={{
-                      width: '92px',
-                      height: '108px',
-                      marginLeft: '-46px',
-                      marginTop: '-54px',
-                      padding: '6px 6px 18px',
-                      borderRadius: '6px',
-                      background: 'rgba(255, 255, 255, 0.92)',
-                      boxShadow: isHovered
-                        ? '0 14px 40px rgba(255,105,180,0.65), 0 0 28px rgba(255,183,197,0.55)'
-                        : '0 6px 20px rgba(255,105,180,0.35), 0 0 14px rgba(255,183,197,0.3)',
-                      transform: `rotateY(${angle}deg) translateZ(${radius + (isHovered ? 46 : 0)}px) rotate(${tilt}deg) scale(${isHovered ? 1.5 : 1})`,
-                      opacity: isHovered ? 1 : 0.85,
-                      border: 'none',
-                      overflow: 'hidden',
-                      transition: 'transform 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease',
-                      backfaceVisibility: 'hidden',
+                      ...cardBase,
+                      boxShadow: cardShadow(isHovered),
+                      transform: cardTransform(angle, tilt, isHovered),
+                      opacity: isHovered ? 1 : 0.96,
                     }}
                   >
                     <img
                       src={photo}
                       alt={`Photo ${i + 1}`}
-                      className="w-full h-full object-cover"
-                      style={{ borderRadius: '2px' }}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        borderRadius: '2px',
+                        display: 'block',
+                        filter: 'brightness(1.07) contrast(1.06)',
+                      }}
                       loading="lazy"
                     />
                   </button>

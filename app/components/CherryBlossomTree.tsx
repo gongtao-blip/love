@@ -143,7 +143,7 @@ export function CherryBlossomTree() {
   return (
     <div
       className="absolute left-1/2 bottom-[1%] -translate-x-1/2"
-      style={{ width: '92vmin', height: '92vmin', zIndex: 10 }}
+      style={{ width: 'min(84vmin, 68vh)', height: 'min(84vmin, 68vh)', zIndex: 10 }}
     >
       <motion.div
         className="w-full h-full"
