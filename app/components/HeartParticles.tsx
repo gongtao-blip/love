@@ -24,6 +24,11 @@ interface Ripple {
 
 const HEART_COLORS = ['#F0B6C5', '#E7A3B4', '#F2D9A6', '#E8C98A'] as const
 
+const MAX_HEARTS = 34
+const MAX_RIPPLES = 5
+const MAX_METEORS = 3
+const BURST_GAP_MS = 120
+
 interface Meteor {
   id: number
   x: number
@@ -37,6 +42,7 @@ export function HeartParticles() {
   const [ripples, setRipples] = useState<Ripple[]>([])
   const [meteors, setMeteors] = useState<Meteor[]>([])
   const lastTapRef = useRef(0)
+  const lastBurstRef = useRef(0)
   const counter = useRef(0)
 
   const scheduleCleanup = useCallback((ids: readonly number[], delay: number) => {
@@ -48,13 +54,16 @@ export function HeartParticles() {
 
   const spawnBurst = useCallback(
     (clientX: number, clientY: number) => {
-      const items: HeartItem[] = Array.from({ length: 6 }, () => {
+      const nowMs = Date.now()
+      if (nowMs - lastBurstRef.current < BURST_GAP_MS) return
+      lastBurstRef.current = nowMs
+      const items: HeartItem[] = Array.from({ length: 5 }, () => {
         counter.current += 1
         return {
           id: counter.current,
           x: clientX + (Math.random() - 0.5) * 26,
           y: clientY + (Math.random() - 0.5) * 22,
-          size: 12 + Math.random() * 18,
+          size: 10 + Math.random() * 16,
           color: HEART_COLORS[counter.current % HEART_COLORS.length],
           drift: (Math.random() - 0.5) * 70,
           rotate: (Math.random() - 0.5) * 50,
@@ -63,12 +72,12 @@ export function HeartParticles() {
           rainDelay: 0,
         }
       })
-      setHearts(prev => [...prev, ...items])
+      setHearts(prev => [...prev, ...items].slice(-MAX_HEARTS))
       scheduleCleanup(items.map(i => i.id), 2300)
 
       counter.current += 1
       const ripple: Ripple = { id: counter.current, x: clientX, y: clientY }
-      setRipples(prev => [...prev, ripple])
+      setRipples(prev => [...prev, ripple].slice(-MAX_RIPPLES))
       setTimeout(() => {
         setRipples(prev => prev.filter(r => r.id !== ripple.id))
       }, 700)
@@ -81,7 +90,7 @@ export function HeartParticles() {
         mx: 80 + Math.random() * 70,
         my: -(50 + Math.random() * 60),
       }
-      setMeteors(prev => [...prev, meteor])
+      setMeteors(prev => [...prev, meteor].slice(-MAX_METEORS))
       setTimeout(() => {
         setMeteors(prev => prev.filter(m => m.id !== meteor.id))
       }, 900)
@@ -90,7 +99,7 @@ export function HeartParticles() {
   )
 
   const spawnRain = useCallback(() => {
-    const items: HeartItem[] = Array.from({ length: 18 }, () => {
+    const items: HeartItem[] = Array.from({ length: 14 }, () => {
       counter.current += 1
       return {
         id: counter.current,
@@ -105,7 +114,7 @@ export function HeartParticles() {
         rainDelay: Math.random() * 1.2,
       }
     })
-    setHearts(prev => [...prev, ...items])
+    setHearts(prev => [...prev, ...items].slice(-(MAX_HEARTS + 10)))
     scheduleCleanup(items.map(i => i.id), 9200)
   }, [scheduleCleanup])
 
@@ -178,7 +187,6 @@ export function HeartParticles() {
         />
       ))}
       {hearts.map(heart => {
-        const gid = `hg-${heart.id}`
         const style: CSSProperties =
           heart.kind === 'burst'
             ? ({
@@ -203,24 +211,11 @@ export function HeartParticles() {
                 '--hr': `${heart.rotate}deg`,
               } as CSSProperties)
         return (
-          <div
-            key={heart.id}
-            style={{
-              ...style,
-              filter: `drop-shadow(0 0 6px ${heart.color})`,
-            }}
-          >
+          <div key={heart.id} style={style}>
             <svg viewBox="0 0 24 24" width="100%" height="100%">
-              <defs>
-                <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#FFE6F0" />
-                  <stop offset="55%" stopColor={heart.color} />
-                  <stop offset="100%" stopColor="#FF2E7E" />
-                </linearGradient>
-              </defs>
               <path
                 d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                fill={`url(#${gid})`}
+                fill={heart.color}
               />
             </svg>
           </div>

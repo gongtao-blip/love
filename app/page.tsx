@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CONFIG } from '@/lib/config'
 import { getDemoPhotos } from '@/lib/supabase'
-import { getDailyQuote, QUOTES } from '@/lib/quotes'
+import { getDailyQuoteIndex, getQuoteAt } from '@/lib/quotes'
 import { StarryBackground } from './components/StarryBackground'
 import { CherryBlossomTree } from './components/CherryBlossomTree'
 import { PhotoCarousel } from './components/PhotoCarousel'
@@ -32,10 +32,17 @@ export default function Home() {
   const [quote, setQuote] = useState('')
   const [xmas] = useState(() => isChristmasSeason())
   const namesRef = useRef<HTMLDivElement | null>(null)
+  const quoteSeqRef = useRef(0)
 
   useEffect(() => {
     const timer = setTimeout(() => setLoaded(true), 100)
-    setQuote(getDailyQuote())
+    try {
+      const saved = Number(window.localStorage.getItem('lt_quote_seq') || '0')
+      quoteSeqRef.current = Number.isFinite(saved) ? saved : 0
+    } catch {
+      quoteSeqRef.current = 0
+    }
+    setQuote(getQuoteAt(getDailyQuoteIndex() + quoteSeqRef.current))
     return () => clearTimeout(timer)
   }, [])
 
@@ -68,10 +75,13 @@ export default function Home() {
   }, [])
 
   const handleNextQuote = useCallback(() => {
-    setQuote(prev => {
-      const others = QUOTES.filter(q => q !== prev)
-      return others[Math.floor(Math.random() * others.length)]
-    })
+    quoteSeqRef.current += 1
+    try {
+      window.localStorage.setItem('lt_quote_seq', String(quoteSeqRef.current))
+    } catch {
+      // storage unavailable
+    }
+    setQuote(getQuoteAt(getDailyQuoteIndex() + quoteSeqRef.current))
   }, [])
 
   return (

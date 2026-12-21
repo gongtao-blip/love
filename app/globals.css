@@ -856,5 +856,14 @@ body {
   }
 }
 
+/* Longer cheesy quotes wrap neatly */
+.daily-quote, .daily-quote-btn {
+  max-width: 86vw;
+  line-height: 1.75;
+  white-space: normal;
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+}
+
 
 
