@@ -36,8 +36,8 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
 
   const cardShadow = (isHovered: boolean) =>
     isHovered
-      ? '0 16px 40px rgba(0,0,0,0.6), 0 0 26px rgba(232,201,138,0.4)'
-      : '0 10px 24px rgba(0,0,0,0.5), 0 0 14px rgba(232,201,138,0.22)'
+      ? '0 10px 26px rgba(0,0,0,0.55), 0 0 16px rgba(232,201,138,0.32)'
+      : '0 6px 16px rgba(0,0,0,0.45)'
 
   return (
     <>
@@ -148,7 +148,6 @@ export function PhotoCarousel({ photos }: PhotoCarouselProps) {
                         objectFit: 'cover',
                         borderRadius: '2px',
                         display: 'block',
-                        filter: 'brightness(1.07) contrast(1.06)',
                       }}
                       loading="lazy"
                     />

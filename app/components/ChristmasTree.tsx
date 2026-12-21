@@ -175,6 +175,10 @@ export function ChristmasTree() {
   )
 
   const [wish, setWish] = useState(false)
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    setCompact(window.matchMedia('(max-width: 820px)').matches)
+  }, [])
   const pressTimer = useRef<number | null>(null)
   const wishTimer = useRef<number | null>(null)
 
@@ -330,7 +334,7 @@ export function ChristmasTree() {
           ))}
 
           {/* Fine snow dusting */}
-          {snow.map((s, i) => (
+          {(compact ? snow.slice(0, 12) : snow).map((s, i) => (
             <circle key={`snowdot-${i}`} cx={s.x} cy={s.y} r={s.r} fill="#F4F7FF" opacity={s.o} />
           ))}
 
@@ -349,7 +353,7 @@ export function ChristmasTree() {
               />
             )
           })}
-          {lights.map((l, i) => (
+          {(compact ? lights.filter((_, i) => i % 2 === 0) : lights).map((l, i) => (
             <g key={`light-${i}`} className="xmas-light" style={{ animationDelay: `${l.d}s` }}>
               <circle cx={l.x} cy={l.y} r={4.6} fill="#FFE7B3" opacity="0.14" />
               <circle cx={l.x} cy={l.y} r={1.7} fill="#FFEDC4" />

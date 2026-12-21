@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 interface Star {
   readonly id: number
@@ -52,6 +52,11 @@ interface Bokeh {
 
 export function StarryBackground() {
   const layerRef = useRef<HTMLDivElement | null>(null)
+  const [compact, setCompact] = useState(false)
+
+  useEffect(() => {
+    setCompact(window.matchMedia('(max-width: 820px)').matches)
+  }, [])
 
   const stars = useMemo<readonly Star[]>(() => {
     const result: Star[] = []
@@ -208,6 +213,7 @@ export function StarryBackground() {
         <div
           className="absolute pointer-events-none"
           style={{
+            display: compact ? 'none' : undefined,
             right: '-16%',
             top: '10%',
             width: '52vw',
@@ -318,6 +324,7 @@ export function StarryBackground() {
         <div
           className="absolute pointer-events-none"
           style={{
+            display: compact ? 'none' : undefined,
             top: '16%',
             left: '50%',
             width: '44vw',
@@ -332,7 +339,7 @@ export function StarryBackground() {
         />
 
         {/* Star dust along milky way */}
-        {starDust.map(d => (
+        {(compact ? starDust.slice(0, 12) : starDust).map(d => (
           <div
             key={`duststar-${d.id}`}
             className="star-twinkle"
@@ -353,7 +360,7 @@ export function StarryBackground() {
 
         {/* Stars */}
         <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          {stars.map(star => (
+          {(compact ? stars.slice(0, 40) : stars).map(star => (
             <circle
               key={star.id}
               cx={`${star.x}%`}
@@ -361,7 +368,7 @@ export function StarryBackground() {
               r={star.size}
               fill="white"
               opacity={star.opacity}
-              className="star-twinkle"
+              className={compact && star.id % 3 !== 0 ? undefined : 'star-twinkle'}
               style={{
                 animationDuration: `${star.animDuration}s`,
                 animationDelay: `${star.animDelay}s`,
@@ -371,7 +378,7 @@ export function StarryBackground() {
         </svg>
 
         {/* Hero stars with soft glow */}
-        {heroStars.map(h => (
+        {(compact ? heroStars.slice(0, 4) : heroStars).map(h => (
           <div
             key={`hero-${h.id}`}
             className="star-twinkle"
@@ -395,6 +402,7 @@ export function StarryBackground() {
         {/* Star glints (cross sparkles) */}
         {stars
           .filter(star => star.glint)
+          .slice(0, compact ? 4 : 20)
           .map(star => (
             <div
               key={`glint-${star.id}`}
@@ -409,7 +417,7 @@ export function StarryBackground() {
           ))}
 
         {/* Shooting stars */}
-        {shootingStars.map(s => (
+        {(compact ? shootingStars.slice(0, 2) : shootingStars).map(s => (
           <div
             key={s.id}
             className="shooting-star"
@@ -432,7 +440,7 @@ export function StarryBackground() {
       </div>
 
       {/* Floating bokeh dust */}
-      {bokeh.map(b => (
+      {(compact ? bokeh.slice(0, 4) : bokeh).map(b => (
         <div
           key={`bokeh-${b.id}`}
           className="pointer-events-none"

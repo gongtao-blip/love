@@ -836,5 +836,25 @@ body {
   right: calc(1rem + env(safe-area-inset-right, 0px));
 }
 
+/* Mobile performance: cheaper button glass & effects */
+@media (max-width: 820px) {
+  .glass-btn {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(18, 14, 40, 0.62);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+  .glass-btn:hover {
+    background: rgba(30, 22, 56, 0.7);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+  .name-text {
+    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.5));
+  }
+  .milestone-fill {
+    transition: none;
+  }
+}
+
 
 

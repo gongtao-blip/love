@@ -31,8 +31,8 @@ export function Snowfall() {
   const [flakes, setFlakes] = useState<Flake[]>([])
 
   useEffect(() => {
-    setFlakes(Array.from({ length: 20 }, (_, i) => makeFlake(i)))
-    let counter = 20
+    setFlakes(Array.from({ length: 10 }, (_, i) => makeFlake(i)))
+    let counter = 10
     const timer = setInterval(() => {
       setFlakes(prev => {
         const next = [...prev]
@@ -40,7 +40,7 @@ export function Snowfall() {
         return next
       })
       counter++
-    }, 1400)
+    }, 2000)
     return () => clearInterval(timer)
   }, [])
 
